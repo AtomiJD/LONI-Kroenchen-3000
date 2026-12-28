@@ -41,6 +41,11 @@ if(process.argv[2]==='bilder')for(const name of ['Pong','Invaders']){
     if(r<37)return num()+'OIN'+block(d+1)+(rnd()%2?'OII'+block(d+1):'')+'OIO';
     return 'ONIOIN'+block(d+1)+num()+'ONIOII'+block(d+1)+'OIO';
   }
+  // Die Originaldateien der Beispiele, Ausgabe aus dem Simulator. kern.cpp vergleicht sie auch mit pico/spiele.h.
+  for(const f of fs.readdirSync(path.join(root,'Beispiele')).filter(f=>f.endsWith('.loni')).sort()){
+    const code=L.parseSource(read('Beispiele/'+f)).code, g=L.interpret(code,board(1)); let r; do r=g.next(); while(!r.done);
+    out.push(`Beispiel ${f.slice(0,2)} | ${code} | = ${r.value.replace(/\n/g,'\\n')}`);
+  }
   for(let k=0;k<6000;k++){
     let code='';
     for(let j=0;j<4;j++)if(rnd()%3)code+='ONIINN'+w(32+j)+block(1)+'OIO';

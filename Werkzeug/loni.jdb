@@ -149,15 +149,20 @@ SUB Main()
         ENDIF
         IF verb$ = "holen" THEN
             DIM got = SPLIT(Ask$(port, "get " + a[2]), LF$)
-            IF IsCode(got[0]) THEN
+            DIM row$ = got[0]                ' Die Antwort steht direkt vor ok, davor kann alte Ausgabe liegen.
+            DIM g = 0
+            FOR g = 1 TO LEN(got) - 1
+                IF got[g] = "ok" THEN row$ = got[g - 1]
+            NEXT g
+            IF IsCode(row$) THEN
                 IF FILE.EXISTS(a[3]) THEN
                     PRINT a[3] + " gibt es schon, nichts geschrieben"
                 ELSE
-                    TXTWRITER a[3], got[0]
-                    PRINT STR$(LEN(got[0]) / 3) + " Woerter in " + a[3]
+                    TXTWRITER a[3], row$
+                    PRINT STR$(LEN(row$) / 3) + " Woerter in " + a[3]
                 ENDIF
             ELSE
-                PRINT got[0]
+                PRINT row$
             ENDIF
         ENDIF
         SERIAL.CLOSE(port)

@@ -1,5 +1,6 @@
 // Prüft den Sprachkern der Firmware am PC. Aufruf über Tests/pruefen.sh
 #include "../pico/loni2.h"
+#include "../pico/spiele.h"
 #include <fstream>
 #include <iostream>
 #include <string>
@@ -17,6 +18,7 @@ struct Board : Io {
 };
 struct Rng { uint32_t x; uint32_t operator()() { x^=x<<13; x^=x>>17; x^=x<<5; return x; } };
 static uint32_t hash() { uint32_t h=2166136261u; for (uint8_t b:px) h=(h^b)*16777619u; return h; }
+static int builtin=0;
 static int cases(const char* file, int& bad) {
     std::ifstream in(file); std::string line; int n=0;
     while (std::getline(in,line)) {
@@ -25,6 +27,10 @@ static int cases(const char* file, int& bad) {
         const size_t a=line.find(" | "), b=line.find(" | ",a+3);
         std::string code, want=line.substr(b+3), got;
         for (char c:line.substr(a+3,b-a-3)) if (c!=' ') code+=c;
+        if (line.compare(0,9,"Beispiel ")==0) {          // Das eingebaute Beispiel muss der Originaldatei gleichen.
+            const int nr=std::stoi(line.substr(9)); ++builtin;
+            if (code!=beispiele[nr-1].code) { ++bad; std::cout<<"FEHLER spiele.h: Beispiel "<<nr<<"\n"; }
+        }
         Board io; uint32_t t=0;
         memset(vm.field,0,sizeof vm.field);
         vm.start(code.data(),int(code.size()),t);
@@ -39,6 +45,7 @@ static int pictures(const char* file, int& bad) {
     std::ifstream in(file); std::string name, code, line; int n=0;
     while (in>>name>>code) {
         std::getline(in,line);
+        ++builtin; if (code!=beispiele[name=="Pong"?15:16].code) { ++bad; std::cout<<"FEHLER spiele.h: "<<name<<"\n"; }
         Board io; io.x=5; Rng rnd{99}; uint32_t t=0;
         memset(vm.field,0,sizeof vm.field);
         vm.start(code.data(),int(code.size()),t);
@@ -63,6 +70,7 @@ static int pictures(const char* file, int& bad) {
 int main(int, char** arg) {
     int bad=0;
     const int a=cases(arg[1],bad), b=cases(arg[2],bad), c=pictures(arg[3],bad);
-    std::cout<<"Sprachkern: "<<a<<" Testfälle, "<<b<<" Zufallsprogramme, "<<c<<" Bildvergleiche, "<<bad<<" Fehler. Größe "<<sizeof vm<<" Byte\n";
+    if (builtin!=beispielZahl) { ++bad; std::cout<<"FEHLER nur "<<builtin<<" Beispiele verglichen\n"; }
+    std::cout<<"Sprachkern: "<<a<<" Testfälle, "<<b<<" Beispiele und Zufallsprogramme, "<<c<<" Bildvergleiche, "<<builtin<<" eingebaute Beispiele, "<<bad<<" Fehler. Größe "<<sizeof vm<<" Byte\n";
     return bad?1:0;
 }

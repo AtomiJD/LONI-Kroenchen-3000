@@ -229,7 +229,7 @@ private:
         else if (cmd==Clear) { io.led(false); io.output(false); clear(); }
         else if (cmd==Undo) removeWord();
         else if (cmd==Demo) {
-            if (replace) clear();
+            if (replace) { const int last=example; clear(); example=last; }   // nach einem Lauf weiter zum nächsten
             nextExample();
         } else {
             if (replace) clear();
