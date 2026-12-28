@@ -60,7 +60,7 @@ function play(name,{players,player,seed,frames,shots=[]}){
   for(;f<frames;f++){
     const r=g.next();
     if(out&&(shots.includes(f)||r.done))fs.writeFileSync(path.join(out,`${name}-${r.done?'ende':f}.png`),png(io.picture));
-    if(r.done){const g=[...io.picture.px].map((c,i)=>c===3?i%320:-1);return {f,done:true,left:Math.max(...g)<272?5:0}}
+    if(r.done){const g=[...io.picture.px].map((c,i)=>c===3?i%320:-1);return {f,done:true,left:Math.max(...g)<245?5:0}}
     // Ball und Schläger aus dem Bild ablesen: Ball Weiß unter der Kopfzeile, links Pink, rechts Himmelblau
     const px=io.picture.px, find=c=>{const i=px.indexOf(c,24*320);return i<0?null:{x:i%320,y:i/320|0}};
     held=player(find(1),find(2),find(6),f);

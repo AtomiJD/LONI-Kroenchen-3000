@@ -186,7 +186,7 @@ Jeder Schritt endet mit etwas, das du auf dem Gerät ausprobieren kannst.
 
 - Dieser Ordner wird der Hauptordner. Simulator, Tests und `.loni`-Dateien aus `LONI-Pico` herüberkopieren.
 - Git-Repository anlegen, die heutige UF2 als Version 1 aufheben.
-- Vorschlag: mit dem pico-sdk 2.3.0 unter WSL bauen, wie die jdBasic-Demos in cc/embedded/pico. SDK, Compiler und LittleFS sind schon da, die Boards `pico2` und `pico2_w` ebenfalls. Dafür brauchen wir einen eigenen kleinen Treiber für das ST7789-Display statt der Adafruit-Bibliotheken. Die Alternative ist das Arduino-Paket.
+- Entschieden 28.12.2026: gebaut wird mit dem pico-sdk 2.3.0 unter WSL, wie die jdBasic-Demos in cc/embedded/pico. SDK, Compiler und LittleFS sind schon da, die Boards `pico2` und `pico2_w` ebenfalls. Dafür brauchen wir einen eigenen kleinen Treiber für das ST7789-Display statt der Adafruit-Bibliotheken. Die Schrift bleibt die von Adafruit GFX (6 × 8), auch im Simulator. Die Tabelle übernehmen wir ohne die Bibliothek. Die Tests des Simulators laufen mit Node.
 - Tests auf das neue Display umstellen und mit dem g++ unter WSL übersetzen.
 - Auf dem Pico messen, wie lange ein volles Bild wirklich braucht. Davon hängen E4 und der Takt von `b` ab.
 

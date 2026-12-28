@@ -68,18 +68,18 @@ OIO                   Ende a
 ONI ONI NNI           Bild löschen
 LLN ONI ONI NOO       Farbe Pink
 LOL ONI ONI INO       Zoom 4
-LNL LIL OON           x 96
+LIN LNL OON           x 112
 LNN LOL OON           y 40
 ONI ONI NON           gehe zu
 ONI NII ONI NIN ONI NIO ONI NON   PONG
 LLO ONI ONI NOO       Farbe Weiß
 LLN ONI ONI INO       Zoom 2
-LNL LNL OON           x 64
+LNL LNI OON           x 88
 LNN LIL OON           y 120
 ONI ONI NON           gehe zu
 ONI NNI INN INN LLO ONL OLI INN   L  1
 ONI ILN NII NNL NOL NNI NOL ILO   Spieler
-LNL LNL OON           x 64
+LNL LNI OON           x 88
 LNN LII OON           y 150
 ONI ONI NON           gehe zu
 ONI NIN INN INN LLN ONL OLI INN   O  2
@@ -200,9 +200,9 @@ OIO                     Ende
 OLI                     h wegwerfen
 LLO ONI ONI NOO         Farbe Weiß
 LLI ONI ONI INO         Zoom 3
-LIN LNL OON LLL ONI ONI NON   gehe zu 112, 0
+LNN LIL OON LLL ONI ONI NON   gehe zu 120, 0
 ONI LON ONL OLI         Punkte links
-ONI ONO LLO LNL LOL LLL ONI ONI NON   gehe zu 184, 0
+ONI ONO LLO LNL LOO LLL ONI ONI NON   gehe zu 185, 0
 ONI LOI ONL OLI         Punkte rechts
 LLN ONI ONI NOO         Farbe Pink
 LNL ONI LLL LON LNI LOL OON ONI ONI ILO   Schläger links, 6 mal 44
@@ -221,7 +221,7 @@ OIO                   Ende des Spiels
 ; ---- Wer hat gewonnen?
 LLN ONI ONI INO       Zoom 2
 LLI ONI ONI NOO       Farbe Gold
-LNL LON OON           x 48
+LNL LNO OON           x 72
 LNN LNN OON           y 100
 ONI ONI NON           gehe zu
 ONI LON LOO ONI OOL   links 5 Punkte?
