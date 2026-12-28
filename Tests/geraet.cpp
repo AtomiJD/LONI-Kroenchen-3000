@@ -57,7 +57,7 @@ int main(int argc,char** argv){
         r.type("IIN"); check(r.src()=="LLNLLIOOL","IIN nach dem Lauf",r.src());
         r.type("III"); r.type("LOO"); check(r.src()=="LOO","neues Wort ersetzt fertiges Programm",r.src());
         r.type("IIO LIO IIL III"); check(r.g.finished(),"Kurzstart 13"); shot(dir,"herz");
-        r.type("IIL"); check(std::string(r.g.title)=="Blinklicht","IIL nach Lauf geht weiter",r.g.title);
+        r.type("IIL"); check(std::string(r.g.title)=="Hello World!","IIL nach Lauf beginnt vorn",r.g.title);
         r.type("IIO LLN III IIL"); check(std::string(r.g.title)=="Hello World!","IIL nach eigenem Programm beginnt vorn",r.g.title);
         r.type("IIL"); check(std::string(r.g.title)=="Fibonacci","IIL blättert",r.g.title); shot(dir,"editor");
         for(int i=0;i<beispielZahl;++i) check(strlen(beispiele[i].name)<Speicher::NameSize,"Name passt");

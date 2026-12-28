@@ -21,7 +21,7 @@ await type('III');ok(await res()==='5','III startet nach dem Lauf neu',await res
 await type('LLO');ok(await ev('src')==='LLO','Neues Wort ersetzt fertiges Programm',await ev('src'));
 await type('IIO');await type('LLNLLIONLIII');await down('ArrowLeft');await sleep(20);
 await type('IIO');await type('LLNLLIONL');await down('ArrowLeft');await type('OOLIII');ok(await res()==='5','Wort am Cursor eingefügt',await res());
-await type('IIO');await type('LLIIILIII');ok(await res()==='5','Kurzstart Beispiel 3',await res());
+await type('IIO');await type('LLIIILIII');ok(await res()==='5','Kurzstart Beispiel 3',await res());await type('IILIII');ok(await res()==='Hello World!','IIL nach einem Lauf beginnt vorn',await res());
 await type('IIO');await type('ONI');await shot('hinweise');ok((await ev("buttons[0].querySelector('small').textContent"))==='Variable','Hinweis nach ONI');
 // waiting program stops with IIO and keeps code
 await type('IIO');await type('LNNONIOILIII');await sleep(50);ok(await ev('!!runner'),'Pause läuft');await type('IIO');ok(await ev("!runner&&src==='LNNONIOIL'"),'IIO stoppt und behält das Programm',await ev('src'));
