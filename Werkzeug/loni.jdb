@@ -1,0 +1,169 @@
+' LONI-Werkzeug für den PC. Aufruf im Projektordner:
+'   jdBasic Werkzeug/loni.jdb pruefen Spiele/Pong.loni
+'   jdBasic Werkzeug/loni.jdb senden COM20 Spiele/Pong.loni MeinPong [ersetzen]
+'   jdBasic Werkzeug/loni.jdb holen COM20 MeinPong Pong-Kopie.loni
+'   jdBasic Werkzeug/loni.jdb liste COM20
+'   jdBasic Werkzeug/loni.jdb beispiele          (erzeugt pico/spiele.h)
+
+DIM LF$ = CHR$(10)
+DIM Q$ = CHR$(34)
+DIM fault$ = ""
+
+FUNC Lines(file$)
+    RETURN SPLIT(REPLACE$(TXTREADER$(file$), CHR$(13), ""), LF$)
+ENDFUNC
+
+FUNC IsCode(word$)
+    DIM k = 0
+    IF LEN(word$) = 0 OR LEN(word$) MOD 3 <> 0 THEN RETURN FALSE
+    FOR k = 0 TO LEN(word$) - 1
+        IF INSTR("LONI", MID$(word$, k, 1)) < 0 THEN RETURN FALSE
+    NEXT k
+    RETURN TRUE
+ENDFUNC
+
+' Vorn stehen Befehle, ab zwei Leerzeichen oder ; beginnt der Kommentar.
+FUNC CodeOf$(rows, first, last)
+    DIM out$ = ""
+    DIM r = 0
+    DIM w = 0
+    fault$ = ""
+    FOR r = first TO last
+        DIM l$ = TRIM$(REPLACE$(rows[r], CHR$(9), "  "))
+        DIM cut = INSTR(l$, "  ")
+        IF cut >= 0 THEN l$ = LEFT$(l$, cut)
+        cut = INSTR(l$, ";")
+        IF cut >= 0 THEN l$ = LEFT$(l$, cut)
+        l$ = TRIM$(l$)
+        IF l$ <> "" THEN
+            DIM parts = SPLIT(l$, " ")
+            FOR w = 0 TO LEN(parts) - 1
+                IF NOT IsCode(parts[w]) THEN
+                    fault$ = "Zeile " + STR$(r + 1) + ": " + parts[w] + " ist kein Befehl"
+                    RETURN ""
+                ENDIF
+                out$ = out$ + parts[w]
+            NEXT w
+        ENDIF
+    NEXT r
+    IF RIGHT$(out$, 3) <> "III" THEN out$ = out$ + "III"
+    RETURN out$
+ENDFUNC
+
+FUNC FileCode$(file$)
+    DIM rows = Lines(file$)
+    RETURN CodeOf$(rows, 0, LEN(rows) - 1)
+ENDFUNC
+
+' Ein Befehl an den Pico. Die Antwort endet mit einer Zeile, die mit ok oder fehler beginnt.
+FUNC Ask$(port, cmd$)
+    DIM got$ = ""
+    DIM tries = 0
+    DIM k = 0
+    SERIAL.WRITE(port, ":" + cmd$ + LF$)
+    FOR tries = 1 TO 500
+        got$ = got$ + REPLACE$(SERIAL.READ$(port, 4096), CHR$(13), "")
+        IF RIGHT$(got$, 1) = LF$ THEN
+            DIM rows = SPLIT(got$, LF$)
+            FOR k = 0 TO LEN(rows) - 1
+                IF rows[k] = "ok" OR LEFT$(rows[k], 3) = "ok " OR LEFT$(rows[k], 7) = "fehler " THEN RETURN got$
+            NEXT k
+        ENDIF
+        SLEEP 10
+    NEXT tries
+    RETURN got$ + "fehler keine Antwort" + LF$
+ENDFUNC
+
+SUB Examples()
+    DIM rows = Lines("Beispiele.md")
+    DIM out$ = "#pragma once" + LF$ + "// Erzeugt mit Werkzeug/loni.jdb beispiele aus Beispiele.md und Spiele/. Nicht von Hand ändern." + LF$
+    DIM r = 0
+    DIM n = 0
+    DIM title$ = ""
+    DIM start = -1
+    out$ = out$ + "struct Beispiel { const char *name, *code; };" + LF$ + "static constexpr Beispiel beispiele[] = {" + LF$
+    FOR r = 0 TO LEN(rows) - 1
+        DIM l$ = rows[r]
+        IF LEFT$(l$, 3) = "## " THEN
+            title$ = ""
+            IF INSTR(l$, " - ") = 5 THEN title$ = RIGHT$(l$, LEN(l$) - 8)
+        ENDIF
+        IF LEFT$(l$, 3) = "```" AND title$ <> "" THEN
+            IF start < 0 THEN
+                start = r + 1
+            ELSE
+                DIM code$ = CodeOf$(rows, start, r - 1)
+                IF fault$ <> "" THEN PRINT fault$
+                out$ = out$ + "    {" + Q$ + title$ + Q$ + ", " + Q$ + code$ + Q$ + "}," + LF$
+                n = n + 1
+                title$ = ""
+                start = -1
+            ENDIF
+        ENDIF
+    NEXT r
+    DIM games = ["Pong", "Pong", "Invaders", "Space Invaders"]
+    FOR r = 0 TO 2 STEP 2
+        DIM game$ = FileCode$("Spiele/" + games[r] + ".loni")
+        IF fault$ <> "" THEN PRINT fault$
+        out$ = out$ + "    {" + Q$ + games[r + 1] + Q$ + ", " + Q$ + game$ + Q$ + "}," + LF$
+        n = n + 1
+    NEXT r
+    out$ = out$ + "};" + LF$ + "static constexpr int beispielZahl = sizeof beispiele / sizeof *beispiele;" + LF$
+    TXTWRITER "pico/spiele.h", out$
+    PRINT STR$(n) + " Beispiele in pico/spiele.h"
+ENDSUB
+
+SUB Main()
+    DIM a = OS.ARGS()
+    a = DROP(1, a)          ' der erste Eintrag ist das Skript
+    DIM verb$ = ""
+    DIM code$ = ""
+    IF LEN(a) > 0 THEN verb$ = a[0]
+    IF verb$ = "beispiele" THEN
+        Examples()
+        RETURN
+    ENDIF
+    IF verb$ = "pruefen" AND LEN(a) = 2 THEN
+        code$ = FileCode$(a[1])
+        IF fault$ <> "" THEN PRINT fault$ ELSE PRINT STR$(LEN(code$) / 3) + " Woerter"
+        RETURN
+    ENDIF
+    IF (verb$ = "senden" AND LEN(a) >= 4) OR (verb$ = "holen" AND LEN(a) = 4) OR (verb$ = "liste" AND LEN(a) = 2) THEN
+        IF verb$ = "senden" THEN
+            code$ = FileCode$(a[2])
+            IF fault$ <> "" THEN
+                PRINT fault$
+                RETURN
+            ENDIF
+        ENDIF
+        DIM port = SERIAL.OPEN(a[1], 115200)
+        SLEEP 300
+        SERIAL.FLUSH(port)
+        IF verb$ = "liste" THEN PRINT Ask$(port, "list")
+        IF verb$ = "senden" THEN
+            DIM put$ = "put "
+            IF LEN(a) > 4 THEN
+                IF a[4] = "ersetzen" THEN put$ = "put! "
+            ENDIF
+            PRINT Ask$(port, put$ + a[3] + " " + code$)
+        ENDIF
+        IF verb$ = "holen" THEN
+            DIM got = SPLIT(Ask$(port, "get " + a[2]), LF$)
+            IF IsCode(got[0]) THEN
+                IF FILE.EXISTS(a[3]) THEN
+                    PRINT a[3] + " gibt es schon, nichts geschrieben"
+                ELSE
+                    TXTWRITER a[3], got[0]
+                    PRINT STR$(LEN(got[0]) / 3) + " Woerter in " + a[3]
+                ENDIF
+            ELSE
+                PRINT got[0]
+            ENDIF
+        ENDIF
+        SERIAL.CLOSE(port)
+        RETURN
+    ENDIF
+    PRINT "Aufruf: pruefen DATEI | senden COMx DATEI NAME [ersetzen] | holen COMx NAME DATEI | liste COMx | beispiele"
+ENDSUB
+
+Main()
