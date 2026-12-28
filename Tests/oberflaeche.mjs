@@ -57,7 +57,8 @@ await ev('stop()');
 await ev("document.querySelector('[data-example=\"16\"]').click()");await sleep(300);await type('I');await sleep(300);
 {const ship="pins.picture.px.indexOf(9,222*320)%320";const x1=await ev(ship);await down('O');await down('I');await sleep(500);const shot1=await ev("pins.picture.px.includes(1,20*320)");await up('O');await up('I');const x2=await ev(ship);
 ok(x2>x1+30,'Invaders: O fährt nach rechts',[x1,x2]);ok(shot1,'Invaders: I schießt');
-await ev("window.n1=0;{const p=paint;paint=()=>{n1++;p()}}");await sleep(2000);const n=await ev('n1');ok(n>=55&&n<=63,'Invaders: 30 Bilder pro Sekunde',n);
+// Mittlerer Abstand zweier Bilder. Zählen wäre falsch, denn nach einem Treffer pausiert das Spiel eine Sekunde.
+await ev("window.T1=[];{const p=paint;paint=()=>{T1.push(performance.now());p()}}");await sleep(2000);const n=await ev('T1.slice(1).map((t,i)=>t-T1[i]).sort((a,b)=>a-b)[T1.length>>1]');ok(n>=30&&n<=37,'Invaders: 30 Bilder pro Sekunde',n);
 await shot('invaders');await ev('stop()');}
 // Ein Dauerläufer behält sein Feld auch, wenn die Seite mitten im Lauf geschlossen wird
 await ev("put(parseSource('LOI ONI ONO LOO LLO LLO ONI ONI NLL ONI OIN ONI ONI NLO OIO III').code.slice(0,-3),'Dauer');run()");await sleep(200);
