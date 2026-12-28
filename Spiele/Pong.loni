@@ -1,0 +1,235 @@
+; PONG in LONI 2
+; Links: L hoch, O runter. Rechts zu zweit: N hoch, I runter. Wer zuerst 5 Punkte hat, gewinnt.
+;
+; Variablen
+;   0 Schläger links, Höhe     1 Schläger rechts, Höhe
+;   2 Ball x    3 Ball y       4 Richtung x    5 Richtung y
+;   6 Punkte links             7 Punkte rechts
+;   8 Anzahl Spieler           9 Pause vor dem Aufschlag
+
+; ---- Unterprogramm k: Schlägerhöhe auf 24 bis 196 begrenzen
+ONI INN NNN           Anfang k                        [y]
+OLL                     y kopieren
+LIL LLN OON             24
+ONI OOO                 y kleiner als 24?
+OIN                     wenn ja
+OLI                       y wegwerfen
+LIL LLN OON               24 nehmen
+OIO                     Ende
+LIN LIN OON             196
+OLN                     y nach oben kopieren          [y 196 y]
+ONI OOO                 196 kleiner als y?
+OIN                     wenn ja
+OLI                       y wegwerfen
+LIN LIN OON               196 nehmen
+OIO                     Ende
+OIO                   Ende k
+
+; ---- Unterprogramm b: neuer Ball in der Mitte
+ONI INN NLO           Anfang b
+LIL LIO OON             156
+ONI ONL LLN             ist Ball x
+ONI ONO LLO LOL LLL     140
+ONI OON                 Zufall 0 bis 139
+LNN LOO OON OOL         plus 50
+ONI ONL LLI             ist Ball y
+LOO ONI OON LLN OOO     Zufall -2 bis 2
+ONI ONL LOO             ist Richtung y
+LNN LLI OON             30 Bilder
+ONI ONL LNO             Pause
+OIO                   Ende b
+
+; ---- Unterprogramm h: Ist der Ball auf Höhe des Schlägers?
+ONI INN NOI           Anfang h                        [s]
+OLL LNL OOO             s - 8                         [s s-8]
+ONI LLI ONI OOO         kleiner als Ball y?           [s 0/1]
+OLO LNI LOL OON OOL     s + 44                        [0/1 s+44]
+ONI LLI OLO ONI OOO     Ball y kleiner als s + 44?    [0/1 0/1]
+OON                     beides?                       [0/1]
+OIO                   Ende h
+
+; ---- Unterprogramm a: Ball prallt am Schläger ab
+ONI INN NLL           Anfang a                        [s]
+ONI LLI OLO OOO         Ball y - s
+LNO LLN OON OOO         minus 18, die Mitte
+LLI OOI                 durch 3
+ONI ONL LOO             ist Richtung y: am Rand steiler
+LLL ONI LOL OOO         0 - Richtung x                [r]
+OLL OLL OON             r mal r                       [r r*r]
+LNL LNL OON ONI OOO     kleiner als 64?
+OIN                     wenn ja, um 1 schneller
+OLL LLL ONI OOO           r negativ?                  [r 0/1]
+LLN OON OOO LLO OOL       r - 2 * das + 1
+OIO                     Ende
+ONI ONL LOL             ist Richtung x
+OIO                   Ende a
+
+; ---- Titelbild
+ONI ONI NNI           Bild löschen
+LLN ONI ONI NOO       Farbe Pink
+LOL ONI ONI INO       Zoom 4
+LNL LIL OON           x 96
+LNN LOL OON           y 40
+ONI ONI NON           gehe zu
+ONI NII ONI NIN ONI NIO ONI NON   PONG
+LLO ONI ONI NOO       Farbe Weiß
+LLN ONI ONI INO       Zoom 2
+LNL LNL OON           x 64
+LNN LIL OON           y 120
+ONI ONI NON           gehe zu
+ONI NNI INN INN LLO ONL OLI INN   L  1
+ONI ILN NII NNL NOL NNI NOL ILO   Spieler
+LNL LNL OON           x 64
+LNN LII OON           y 150
+ONI ONI NON           gehe zu
+ONI NIN INN INN LLN ONL OLI INN   O  2
+ONI ILN NII NNL NOL NNI NOL ILO   Spieler
+
+ONI OIN               wiederhole
+ONI ONI NLO             Bild zeigen
+LLL ONI ONI NOL         L gedrückt?
+OIN                     wenn ja
+LLO ONI ONL LNL           1 Spieler
+OIO                     Ende
+LLO ONI ONI NOL         O gedrückt?
+OIN                     wenn ja
+LLN ONI ONL LNL           2 Spieler
+OIO                     Ende
+ONI LNL ONI OII         gewählt? dann raus
+OIO                   Ende
+
+; ---- Vorbereitung
+LNO LIL OON OLL       108, zweimal
+ONI ONL LLL           Schläger links
+ONI ONL LLO           Schläger rechts
+LOL ONI ONL LOL       Richtung x = 4
+ONI INI NLO           neuer Ball
+
+; ==== Das Spiel
+ONI OIN               wiederhole
+
+; Schläger links: Höhe + (O - L) * 5
+ONI LLL                 Höhe
+LLO ONI ONI ILI         O gehalten?
+LLL ONI ONI ILI         L gehalten?
+OOO LOO OON OOL         Unterschied mal 5 dazu
+ONI INI NNN             begrenzen
+ONI ONL LLL             speichern
+
+; Schläger rechts
+ONI LLO                 Höhe
+ONI LNL LLO ONI OOL     nur 1 Spieler?
+OIN                     dann spielt der Computer
+ONI LLO LNN LLI OON OOL   Höhe + 30
+ONI LLI ONI OOO           kleiner als Ball y? runter
+ONI LLI                   Ball y
+ONI LLO LNL OOL ONI OOO   kleiner als Höhe + 8? hoch
+OOO LLI OON               Unterschied mal 3
+LLL ONI LOL ONI OOO OON   nur wenn der Ball nach rechts fliegt
+OOL                       zur Höhe dazu
+OII                     sonst
+LLI ONI ONI ILI           I gehalten?
+LLN ONI ONI ILI           N gehalten?
+OOO LOO OON OOL           Unterschied mal 5 dazu
+OIO                     Ende
+ONI INI NNN             begrenzen
+ONI ONL LLO             speichern
+
+ONI LNO                 noch Pause?
+OIN                     wenn ja
+ONI LNO LLO OOO           minus 1
+ONI ONL LNO               speichern
+OII                     sonst fliegt der Ball
+ONI LLN ONI LOL OOL ONI ONL LLN   x + Richtung x
+ONI LLI ONI LOO OOL ONI ONL LLI   y + Richtung y
+
+ONI LLI LIL LLN OON ONI OOO   y kleiner als 24?
+OIN                       wenn ja, oben abprallen
+LIL LLN OON ONI ONL LLI     y = 24
+LLL ONI LOO OOO ONI ONL LOO   Richtung y umdrehen
+OIO                       Ende
+ONI ONO LLN LLI LLN ONI LLI ONI OOO   232 kleiner als y?
+OIN                       wenn ja, unten abprallen
+ONI ONO LLN LLI LLN ONI ONL LLI   y = 232
+LLL ONI LOO OOO ONI ONL LOO   Richtung y umdrehen
+OIO                       Ende
+
+ONI LLN LIN ONI OOO       x kleiner als 14?
+ONI LOL LLL ONI OOO OON   und fliegt nach links?
+OIN                       wenn ja
+ONI LLL ONI INI NOI         Schläger links trifft?
+OIN                         wenn ja
+LIN ONI ONL LLN               x = 14
+ONI LLL ONI INI NLL           abprallen
+OIO                         Ende
+OIO                       Ende
+
+ONI ONO LLN LNO LNL ONI LLN ONI OOO   298 kleiner als x?
+LLL ONI LOL ONI OOO OON   und fliegt nach rechts?
+OIN                       wenn ja
+ONI LLO ONI INI NOI         Schläger rechts trifft?
+OIN                         wenn ja
+ONI ONO LLN LNO LNL ONI ONL LLN   x = 298
+ONI LLO ONI INI NLL           abprallen
+OIO                         Ende
+OIO                       Ende
+
+ONI LLN LLL ONI OOO       x kleiner als 0?
+OIN                       wenn ja, Punkt für rechts
+ONI LOI LLO OOL ONI ONL LOI   Punkte + 1
+LOL ONI ONL LOL             Aufschlag nach rechts
+ONI INI NLO                 neuer Ball
+OIO                       Ende
+ONI ONO LLI LLO LLN ONI LLN ONI OOO   312 kleiner als x?
+OIN                       wenn ja, Punkt für links
+ONI LON LLO OOL ONI ONL LON   Punkte + 1
+LLL LOL OOO ONI ONL LOL     Aufschlag nach links
+ONI INI NLO                 neuer Ball
+OIO                       Ende
+OIO                     Ende der Ballbewegung
+
+; Alles zeichnen
+ONI ONI NNI             Bild löschen
+LOI ONI ONI NOO         Farbe Grau
+LIL LLN OON             24, Höhe der ersten Linie     [h]
+LNO OIL                 9-mal, die Mittellinie
+ONI ONO LLO LOO LNO OLN   x 159, y h                  [h 159 h]
+LLN LIL ONI ONI ILO       2 breit, 12 hoch
+LIL LLN OON OOL           h + 24
+OIO                     Ende
+OLI                     h wegwerfen
+LLO ONI ONI NOO         Farbe Weiß
+LLI ONI ONI INO         Zoom 3
+LIN LNL OON LLL ONI ONI NON   gehe zu 112, 0
+ONI LON ONL OLI         Punkte links
+ONI ONO LLO LNL LOL LLL ONI ONI NON   gehe zu 184, 0
+ONI LOI ONL OLI         Punkte rechts
+LLN ONI ONI NOO         Farbe Pink
+LNL ONI LLL LON LNI LOL OON ONI ONI ILO   Schläger links, 6 mal 44
+LON ONI ONI NOO         Farbe Himmelblau
+ONI ONO LLI LLL LON     x 306
+ONI LLO LON LNI LOL OON ONI ONI ILO   Schläger rechts
+LLO ONI ONI NOO         Farbe Weiß
+ONI LLN ONI LLI LNL LNL ONI ONI ILO   Ball, 8 mal 8
+ONI ONI NLO             Bild zeigen
+
+ONI LON LOO ONI OOL     links 5 Punkte?
+ONI LOI LOO ONI OOL     rechts 5 Punkte?
+OOL ONI OII             eins davon? dann raus
+OIO                   Ende des Spiels
+
+; ---- Wer hat gewonnen?
+LLN ONI ONI INO       Zoom 2
+LLI ONI ONI NOO       Farbe Gold
+LNL LON OON           x 48
+LNN LNN OON           y 100
+ONI ONI NON           gehe zu
+ONI LON LOO ONI OOL   links 5 Punkte?
+OIN                   wenn ja
+ONI NNI NNL NIO NNN ILN   Links
+OII                   sonst
+ONI ILO NOL NLN NOI ILI ILN   Rechts
+OIO                   Ende
+INN NON NOL ION NNL NIO NIO ILI INI   gewinnt!
+ONI ONI NLO           Bild zeigen
+III                   Ende

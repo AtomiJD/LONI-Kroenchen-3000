@@ -1,6 +1,6 @@
 # LONI Krönchen 3000 auf dem Raspberry Pi Pico 2 W
 
-Ein kleiner Rechner für vier Tasten, mit eigenem Display und 15 Programmen.
+Ein kleiner Rechner für vier Tasten, mit eigenem Display und 15 Programmen. Der Simulator hat als 16. Pong.
 Zum Ausprobieren am PC einfach **LONI-Pico.html** im Browser öffnen.
 Der Simulator arbeitet lokal. Er verändert keine Pins eines angeschlossenen Boards.
 
@@ -8,6 +8,18 @@ Der Simulator arbeitet lokal. Er verändert keine Pins eines angeschlossenen Boa
 Die Bildschirme und die Tasteneingabe liefen am PC mit simulierten Anschlüssen. Am 27.12.2026 lief die Vorversion ohne Leuchtherz (**firmware/LoniKroenchen3000.uf2**) erstmals auf echter Hardware, einem Pico 2 mit Display und vier Tasten, noch ohne Gehäuse. Display, Tasten und die Beispiele 01 (Hello World!) und 13 (Herz) funktionierten. Die übrigen Beispiele, GP14 (IRQ), GP15, das Leuchtherz und der Pico 2 W wurden dort noch nicht getestet.
 Fertige Dateien liegen im Ordner **firmware**: **LoniKroenchen3000-Pico2W.uf2** für den Pico 2 W und **LoniKroenchen3000-Pico2.uf2** für den Pico 2 ohne Funk. Alternativ übersetzt die Arduino IDE den Sketch beim Hochladen.
 
+
+## LONI 2 im Simulator
+
+**LONI-Pico.html** kann schon mehr als die Firmware: Variablen, Vergleiche, Zufall, Unterprogramme, Grafik und Spiele. Der Plan dazu steht in **PLAN.md**, alle Befehle stehen im Simulator unter „Befehle“. Auf dem Pico laufen die neuen Befehle noch nicht.
+
+- **Pong** ist Beispiel 16. L und O bewegen den linken Schläger, zu zweit N und I den rechten. L und O zusammen eine Sekunde halten oder Esc beendet das Spiel. Der kommentierte Quelltext liegt unter **Spiele/Pong.loni**.
+- **Quelltext** schreibt ihr im Feld unter den Beispielen, einen oder mehrere Befehle pro Zeile. Nach zwei Leerzeichen oder einem Strichpunkt folgt die Erklärung.
+- **Speichern** legt Programme im Browser ab. Wer die Browserdaten löscht, löscht auch sie. „Als Datei sichern“ ist die sichere Kopie.
+- **Cursor:** ein Klick ins Programm oder die Pfeiltasten. Getippte Wörter landen dort, IIN löscht davor.
+- **IIO** stoppt im Simulator, ohne das Programm zu leeren. Erst ein zweites IIO leert. Die heutige Firmware leert sofort.
+
+Geprüft wird der Sprachkern mit `node Tests/simulator.mjs`. Die Testfälle in **Tests/sprache.txt** gelten später auch für die Firmware.
 
 ## 1. Teile und Verdrahtung
 

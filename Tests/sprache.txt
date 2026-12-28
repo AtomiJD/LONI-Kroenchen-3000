@@ -1,0 +1,49 @@
+# Gemeinsame Testfälle für den Browser-Simulator und die Firmware.
+# Name | Programm | Ergebnis. "= Text" ist die Ausgabe (\n = neue Zeile), "! n" ein Fehler in Wort n.
+# Zufall startet mit 1, keine Taste ist gedrückt, die Uhr steht auf 1234.
+Variable speichern und lesen | LOO ONI ONL LLI ONI LLI ONL III | = 5
+Variablen starten bei 0 | ONI LII ONL III | = 0
+Zahl direkt | ONI ONO LLI LLN LLL ONL III | = 320
+gleich | LLN LLN ONI OOL ONL LLN LLI ONI OOL ONL III | = 1 0
+kleiner | LLN LLI ONI OOO ONL LLI LLN ONI OOO ONL LLN LLN ONI OOO ONL III | = 1 0 0
+Rest | LIO LOL ONI OOI ONL III | = 1
+Rest negativ | LLL LIO OOO LOL ONI OOI ONL III | = -1
+Teilen negativ | LLL LOI OOO LLN OOI ONL III | = -3
+Null durch negativ | LLL LLL LLO OOO OOI ONL III | = 0
+Zufall von 1 | LLO ONI OON ONL III | = 0
+Zufall fester Startwert | LNN ONI OON ONL LNN ONI OON ONL LNN ONI OON ONL III | = 9 9 1
+Endlosschleife mit Ausstieg | LLL ONI OIN LLO OOL ONL OLL LOL ONI OOL ONI OII OIO NLL III | = 1 2 3 4a
+Zählschleife verlassen | LLL LNN OIL LLO OOL OLL LLI ONI OOL ONI OII OIO ONL III | = 3
+Ausstieg aus Wenn | LLL ONI OIN LLO OOL OLL LLN ONI OOL OIN LLO ONI OII OIO OIO ONL III | = 2
+Äußere Schleife zählt weiter | LLI OIL LNN OIL NLL LLO ONI OII OIO NLO OIO III | = ababab
+Unterprogramm | ONI INN NLL LLN OON OIO LOO ONI INI NLL ONL III | = 10
+Unterprogramm steht hinten | LOO ONI INI NLL ONL ONI INN NLL LLO OOL OIO III | = 6
+Vorzeitig zurück | ONI INN NLL NLO LNN OIL NLN ONI OIO OIO NLI OIO LLN OIL ONI INI NLL OIO III | = bcbc
+Rekursion | ONI INN NOO OLL OIN OLL LLO OOO ONI INI NOO OON OII OLI LLO OIO OIO LOO ONI INI NOO ONL III | = 120
+Feld | LOI LNN ONI ONI NLL LNN ONI ONI NOI ONL III | = 7
+Taste offen | LLL ONI ONI ILI ONL LLL ONI ONI NOL ONL III | = 0 0
+Uhr | ONI ONI IOL ONL III | = 1234
+Sofort beenden | NLL ONI ONI ILL NLO III | = a
+Pause setzt Schrittzähler zurück | LLO ONI OIL NLL III | = a
+Großbuchstabe bleibt | ONI NLL NLL III | = Aa
+Löschen bleibt | NLL ONI ONN NLO III | = b
+Schleife null Mal | LLL OIL NLL OIO NLO III | = b
+Fehler: ONI am Ende | ONI III | ! 1
+Fehler: Speichern ohne Nummer | LLL ONI ONL NLL III | ! 2
+Fehler: Zahl mit 10 | ONI ONO LNN LLL LLL III | ! 1
+Fehler: Ausstieg ohne Schleife | LLO ONI OII III | ! 2
+Fehler: Zurück ohne Unterprogramm | ONI OIO III | ! 1
+Fehler: Unterprogramm fehlt | ONI INI NLL III | ! 1
+Fehler: Unterprogramm doppelt | ONI INN NLL OIO ONI INN NLL OIO III | ! 5
+Fehler: Unterprogramm im Block | LLO OIN ONI INN NLL OIO OIO III | ! 3
+Fehler: Endlose Rekursion | ONI INN NLL ONI INI NLL OIO ONI INI NLL III | ! 4
+Fehler: Schleife hängt | ONI OIN OIO III | ! 3
+Fehler: Zufall 0 | LLL ONI OON III | ! 2
+Fehler: Rest durch 0 | LLO LLL ONI OOI III | ! 3
+Fehler: Feldplatz 512 | ONI ONO LOO LLO LLN ONI ONI NOI III | ! 6
+Fehler: Taste 4 | LOL ONI ONI ILI III | ! 2
+Fehler: Farbe 16 | LNL LNL OOL ONI ONI NOO III | ! 4
+Fehler: Muster fehlt | LLL LLL LLL ONI ONI ILN III | ! 4
+Fehler: Zweite Ebene unbekannt | ONI ONI IOI III | ! 1
+Fehler: Vergleich ohne Zahl | LLO ONI OOL III | ! 2
+Fehler: OII nach Endlosschleife | ONI OIN OII OIO III | ! 3

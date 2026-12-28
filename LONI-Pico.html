@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LONI Pico · 15 Programme</title>
+<title>LONI 2 · Simulator</title>
 <style>
 :root {
   color-scheme:light; --ink:#242f30; --muted:#52605c; --rim:#aba998;
@@ -172,6 +172,24 @@ button:disabled {opacity:.53;cursor:default}
   .helpbar {margin-top:25px}
   .io button {min-height:34px}
 }
+#bild {display:block;width:100%;max-width:640px;aspect-ratio:4/3;margin:10px auto 2px;image-rendering:pixelated;border-radius:4px;background:#000}
+#bild[hidden],#result[hidden] {display:none}
+.key {touch-action:none}
+#program span[data-at] {cursor:text}
+#werkstatt {margin:18px 0 12px;padding:18px 22px 16px;border:1px solid #b5c3b9;background:#f9faf5;border-radius:15px}
+#werkstatt label {font-size:12px;letter-spacing:1.5px;font-weight:750;color:#415b53}
+#werkstatt p {font-size:14px;line-height:1.55;margin:9px 0}
+#quelle {display:block;width:100%;height:330px;margin:10px 0;padding:12px;border:1px solid #34413f;border-radius:9px;background:#182829;color:#e4faeb;
+  font:14px/1.45 var(--mono);white-space:pre;overflow:auto;resize:vertical;tab-size:2}
+.leiste {display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.leiste input,.leiste select {font:600 15px system-ui;color:var(--ink);border:1px solid #aeb9af;padding:9px;border-radius:7px;background:#fff;min-width:0;flex:1 1 150px}
+.leiste button {padding:9px 14px;font-weight:600;background:#dde6de;border-radius:7px;font-size:14px}
+.leiste button:hover {filter:brightness(.93)}
+.leiste #starten {background:#204b40;color:white}
+.leiste [data-sure] {background:#f3c3ae}
+#meldung {min-height:1.5em;color:#175344;font-weight:600}
+#meldung.err {color:#a33c1f}
+.dot {display:inline-block;width:13px;height:13px;border-radius:3px;border:1px solid #0004;margin-right:6px;vertical-align:-2px}
 </style>
 </head>
 <body>
@@ -181,7 +199,7 @@ button:disabled {opacity:.53;cursor:default}
     <div class="brand">
       <h1>LONI</h1>
       <span class="stripes" aria-hidden="true"><i class="L"></i><i class="O"></i><i class="N"></i><i class="I"></i></span>
-      <span class="tag">Pico 2 · Simulator</span>
+      <span class="tag">LONI 2 · Simulator</span>
     </div>
     <div class="status" id="status"><span class="vent" aria-hidden="true"></span><span class="diode"></span><span id="state">BEREIT</span></div>
   </header>
@@ -198,6 +216,7 @@ button:disabled {opacity:.53;cursor:default}
     <div class="output">
       <div class="row"><span class="label" id="label">Ausgabe</span><span id="caption"></span></div>
       <pre id="result" aria-live="polite"></pre>
+      <canvas id="bild" width="320" height="240" hidden role="img" aria-label="Bild des Programms"></canvas>
     </div>
   </div>
   <div class="io" aria-label="Simulierte Anschlüsse">
@@ -220,6 +239,7 @@ button:disabled {opacity:.53;cursor:default}
 </section>
 <div class="helpbar">
   <div class="examples" aria-label="Beispiele ausführen">
+    <button data-example="15">Pong</button>
     <button data-example="12">Herz</button>
     <button data-example="1">Fibonacci</button>
     <button data-example="13">Blinken</button>
@@ -228,19 +248,44 @@ button:disabled {opacity:.53;cursor:default}
   <details id="more"><summary aria-controls="guide">Befehle</summary></details>
 </div>
 <p class="howto">Tippe oder klicke <strong>L O N I</strong>. Drei Tasten ergeben einen Befehl. <strong>III</strong> startet dein Programm.</p>
-<section id="examples" aria-label="15 Beispiele">
-  <label for="pick">15 PROGRAMME</label>
+<section id="examples" aria-label="Beispiele">
+  <label for="pick">16 PROGRAMME</label>
   <div class="selector">
     <select id="pick"></select>
-    <button id="load">Code laden</button>
+    <button id="load">Laden</button>
     <button id="play">Ausführen</button>
   </div>
   <p>Direkt mit den vier Tasten starten &nbsp; <code id="exkey"></code></p>
   <p id="why"></p>
 </section>
+<section id="werkstatt" aria-label="Quelltext">
+  <label for="quelle">QUELLTEXT</label>
+  <p>Hier schreibst du längere Programme mit Kommentaren. Vorn stehen die Befehle, nach zwei Leerzeichen oder einem Strichpunkt die Erklärung. Strg + Enter startet.</p>
+  <textarea id="quelle" spellcheck="false" autocapitalize="characters" autocomplete="off">LLN                   2
+LLI                   3
+OOL                   Addieren
+ONL                   Zahl ausgeben und behalten
+III                   Ende
+</textarea>
+  <div class="leiste">
+    <button id="starten">Starten</button>
+    <button id="holen">Aus dem Rechner holen</button>
+    <button id="oeffnen">Datei öffnen</button>
+    <button id="sichern">Als Datei sichern</button>
+    <input id="datei" type="file" accept=".loni,.txt" hidden>
+  </div>
+  <div class="leiste">
+    <input id="name" maxlength="12" placeholder="Name, bis 12 Buchstaben" aria-label="Programmname" autocomplete="off">
+    <button id="speichern">Speichern</button>
+    <select id="eigene" aria-label="Gespeicherte Programme"></select>
+    <button id="laden">Laden</button>
+    <button id="loeschen">Löschen</button>
+  </div>
+  <p id="meldung" role="status"></p>
+</section>
 <section id="guide" hidden>
   <h2>Den Pico ausprobieren</h2>
-  <p>Dieser Simulator arbeitet offline. Die Leuchten über den Tasten zeigen den Zustand der Bord-LED und von GP15. Mit „GP14 drücken“ schließt du einen virtuellen Kontakt. Während einer Pause kannst du dafür auch die L-Taste nehmen. Starte den IRQ-Test und tippe fünf Sekunden lang L. IIO stoppt ein laufendes Programm.</p>
+  <p>Dieser Simulator arbeitet offline. Die Leuchten über den Tasten zeigen den Zustand der Bord-LED und von GP15. Mit „GP14 drücken“ schließt du einen virtuellen Kontakt. Während einer Pause kannst du dafür auch die L-Taste nehmen. Starte den IRQ-Test und tippe fünf Sekunden lang L. IIO stoppt ein laufendes Programm, ohne es zu löschen.</p>
   <div class="reference">
     <div><code>ONIONN</code>CLS löscht die Ausgabe</div>
     <div><code>ONIOIL</code>Pause in Zehntelsekunden</div>
@@ -249,10 +294,32 @@ button:disabled {opacity:.53;cursor:default}
     <div><code>ONIOLO</code>GP14 lesen (Masse = 1)</div>
     <div><code>ONIOLI</code>IRQ-Zähler lesen und nullen</div>
   </div>
-  <p>Die Ausgänge und die Pause nehmen je eine Zahl vom Stapel. GP14 und IRQ legen je eine Zahl ab. Beim Start sind die Ausgänge aus und der Zähler steht auf null. Die Pico-Version erlaubt 512 Dreiergruppen, 128 Stapelwerte, 32 Blockebenen, 1.024 Zeichen Ausgabe und 100.000 Schritte.</p>
+  <p>Die Ausgänge und die Pause nehmen je eine Zahl vom Stapel. GP14 und IRQ legen je eine Zahl ab. Beim Start sind die Ausgänge aus und der Zähler steht auf null. LONI 2 erlaubt 2.048 Dreiergruppen, 128 Stapelwerte, 32 Blockebenen, 16 Unterprogramme ineinander, 1.024 Zeichen Ausgabe und 100.000 Schritte zwischen zwei Bildern oder Pausen. Die heutige Firmware auf dem Pico schafft 512 Dreiergruppen und insgesamt 100.000 Schritte.</p>
+  <h2>Neu in LONI 2</h2>
+  <p>Diese Befehle kennt bisher nur der Simulator. Die Firmware für den Pico folgt. Links vom Pfeil steht, was vom Stapel genommen wird, rechts, was dazukommt.</p>
+  <div class="reference">
+    <div><code>ONI</code>+ Zahl 0–15 · Variable lesen</div>
+    <div><code>ONI ONL</code>+ Zahl 0–15 · in Variable speichern</div>
+    <div><code>ONI ONO</code>+ drei Ziffern · Zahl 000 bis 999</div>
+    <div><code>ONI OOL</code>a b → 0/1 · gleich?</div>
+    <div><code>ONI OOO</code>a b → 0/1 · a kleiner als b?</div>
+    <div><code>ONI OOI</code>a b → Rest der Division</div>
+    <div><code>ONI OON</code>n → Zufallszahl 0 bis n − 1</div>
+    <div><code>ONI OIN</code>Endlosschleife bis OIO</div>
+    <div><code>ONI OII</code>Schleife verlassen, wenn nicht 0</div>
+    <div><code>ONI INN</code>+ Buchstabe · Unterprogramm bis OIO</div>
+    <div><code>ONI INI</code>+ Buchstabe · Unterprogramm aufrufen</div>
+    <div><code>ONI OIO</code>Unterprogramm vorzeitig verlassen</div>
+  </div>
+  <h2>Spiele</h2>
+  <p>Der Buchstabe ist der Anfang des deutschen Wortes. Tasten: 0 = L, 1 = O, 2 = N, 3 = I. Das Bild ist 320 × 240 Pixel groß, Schrift und Muster 8 × 8 mal Zoom. <code>b</code> zeigt das Bild und hält den Takt von 30 Bildern pro Sekunde. Das Feld hat 512 Plätze, 496 bis 511 bleiben pro Programm gespeichert.</p>
+  <div class="reference" id="spiele"></div>
+  <div class="alphabet" id="farben"></div>
+  <p>Ein Muster braucht nach <code>ONI ONI NIL</code> seine Nummer und 16 Zahlen, zwei pro Zeile. <code>s</code> zeichnet es mit Nummer, x und y vom Stapel. <code>a</code> nimmt Wert und Platz, <code>h</code> nur den Platz. <code>ONI ONN</code> schaltet zurück zur Textausgabe.</p>
+  <p>In Programmen, die Tasten abfragen, stoppt <code>IIO</code> nicht. Dort L und O eine Sekunde zusammen halten oder Esc drücken.</p>
   <h2>Dein erstes Programm</h2>
   <p>Tippe <code>LLNLLIOOLONLIII</code> für 2 + 3. Mit der ersten Taste wählst du eine Gruppe, mit den nächsten beiden den Befehl. Die vier Tasten zeigen dir dabei die Auswahl. Groß- und Kleinschreibung sind egal. Die Abstände auf dem Display erscheinen automatisch.</p>
-  <p>Mit <code>IIL</code> lädst du „Hello World!“, mit <code>IILIIL</code> die Fibonacci-Schleife. Starte mit <code>III</code>. Weitere Beispiele erreichst du durch wiederholtes IIL oder über die Nummer als L-Befehl, gefolgt von IIL. Nach dem erfolgreichen Lauf beginnt die nächste Eingabe ein neues Programm. <code>IIN</code> entfernt die letzte Gruppe. Bei einem Tippfehler in einer angefangenen Gruppe vervollständigst du sie zuerst. <code>IIO</code> leert das Display.</p>
+  <p>Mit <code>IIL</code> lädst du „Hello World!“, mit <code>IILIIL</code> die Fibonacci-Schleife. Starte mit <code>III</code>. Weitere Beispiele erreichst du durch wiederholtes IIL oder über die Nummer als L-Befehl, gefolgt von IIL. Nach dem erfolgreichen Lauf beginnt die nächste Eingabe ein neues Programm. <code>IIN</code> entfernt die Gruppe vor dem Cursor. Den Cursor setzt du mit einem Klick ins Programm oder den Pfeiltasten. Bei einem Tippfehler in einer angefangenen Gruppe vervollständigst du sie zuerst. <code>IIO</code> leert das Display.</p>
   <h2>Zahlen und Befehle</h2>
   <p>Bei <code>L</code> stehen die nächsten zwei Tasten für eine Zahl von 0 bis 15. Dabei gilt L = 0, O = 1, N = 2 und I = 3. So ergibt <code>LNN</code> die Zahl 4 × 2 + 2 = 10. Werte landen oben auf dem Stapel. Rechenoperationen ersetzen die beiden obersten Werte durch das Ergebnis.</p>
   <div class="alphabet" id="numbers"></div>
@@ -265,109 +332,515 @@ button:disabled {opacity:.53;cursor:default}
   <p>Die ersten beiden Gruppen legen 0 und 1 ab. Die dritte Gruppe <code>LNN</code> gibt zehn Durchläufe vor. Tausche sie gegen <code>LNI</code> für elf Zahlen. Mit „Kopieren“ bekommst du den Code ohne Abstände, einschließlich <code>III</code>. Du kannst vollständige LONI-Programme direkt in diese Seite einfügen.</p>
 </section>
 </main>
-<script>
+<script id="pong" type="text/plain">
+; PONG in LONI 2
+; Links: L hoch, O runter. Rechts zu zweit: N hoch, I runter. Wer zuerst 5 Punkte hat, gewinnt.
+;
+; Variablen
+;   0 Schläger links, Höhe     1 Schläger rechts, Höhe
+;   2 Ball x    3 Ball y       4 Richtung x    5 Richtung y
+;   6 Punkte links             7 Punkte rechts
+;   8 Anzahl Spieler           9 Pause vor dem Aufschlag
+
+; ---- Unterprogramm k: Schlägerhöhe auf 24 bis 196 begrenzen
+ONI INN NNN           Anfang k                        [y]
+OLL                     y kopieren
+LIL LLN OON             24
+ONI OOO                 y kleiner als 24?
+OIN                     wenn ja
+OLI                       y wegwerfen
+LIL LLN OON               24 nehmen
+OIO                     Ende
+LIN LIN OON             196
+OLN                     y nach oben kopieren          [y 196 y]
+ONI OOO                 196 kleiner als y?
+OIN                     wenn ja
+OLI                       y wegwerfen
+LIN LIN OON               196 nehmen
+OIO                     Ende
+OIO                   Ende k
+
+; ---- Unterprogramm b: neuer Ball in der Mitte
+ONI INN NLO           Anfang b
+LIL LIO OON             156
+ONI ONL LLN             ist Ball x
+ONI ONO LLO LOL LLL     140
+ONI OON                 Zufall 0 bis 139
+LNN LOO OON OOL         plus 50
+ONI ONL LLI             ist Ball y
+LOO ONI OON LLN OOO     Zufall -2 bis 2
+ONI ONL LOO             ist Richtung y
+LNN LLI OON             30 Bilder
+ONI ONL LNO             Pause
+OIO                   Ende b
+
+; ---- Unterprogramm h: Ist der Ball auf Höhe des Schlägers?
+ONI INN NOI           Anfang h                        [s]
+OLL LNL OOO             s - 8                         [s s-8]
+ONI LLI ONI OOO         kleiner als Ball y?           [s 0/1]
+OLO LNI LOL OON OOL     s + 44                        [0/1 s+44]
+ONI LLI OLO ONI OOO     Ball y kleiner als s + 44?    [0/1 0/1]
+OON                     beides?                       [0/1]
+OIO                   Ende h
+
+; ---- Unterprogramm a: Ball prallt am Schläger ab
+ONI INN NLL           Anfang a                        [s]
+ONI LLI OLO OOO         Ball y - s
+LNO LLN OON OOO         minus 18, die Mitte
+LLI OOI                 durch 3
+ONI ONL LOO             ist Richtung y: am Rand steiler
+LLL ONI LOL OOO         0 - Richtung x                [r]
+OLL OLL OON             r mal r                       [r r*r]
+LNL LNL OON ONI OOO     kleiner als 64?
+OIN                     wenn ja, um 1 schneller
+OLL LLL ONI OOO           r negativ?                  [r 0/1]
+LLN OON OOO LLO OOL       r - 2 * das + 1
+OIO                     Ende
+ONI ONL LOL             ist Richtung x
+OIO                   Ende a
+
+; ---- Titelbild
+ONI ONI NNI           Bild löschen
+LLN ONI ONI NOO       Farbe Pink
+LOL ONI ONI INO       Zoom 4
+LNL LIL OON           x 96
+LNN LOL OON           y 40
+ONI ONI NON           gehe zu
+ONI NII ONI NIN ONI NIO ONI NON   PONG
+LLO ONI ONI NOO       Farbe Weiß
+LLN ONI ONI INO       Zoom 2
+LNL LNL OON           x 64
+LNN LIL OON           y 120
+ONI ONI NON           gehe zu
+ONI NNI INN INN LLO ONL OLI INN   L  1
+ONI ILN NII NNL NOL NNI NOL ILO   Spieler
+LNL LNL OON           x 64
+LNN LII OON           y 150
+ONI ONI NON           gehe zu
+ONI NIN INN INN LLN ONL OLI INN   O  2
+ONI ILN NII NNL NOL NNI NOL ILO   Spieler
+
+ONI OIN               wiederhole
+ONI ONI NLO             Bild zeigen
+LLL ONI ONI NOL         L gedrückt?
+OIN                     wenn ja
+LLO ONI ONL LNL           1 Spieler
+OIO                     Ende
+LLO ONI ONI NOL         O gedrückt?
+OIN                     wenn ja
+LLN ONI ONL LNL           2 Spieler
+OIO                     Ende
+ONI LNL ONI OII         gewählt? dann raus
+OIO                   Ende
+
+; ---- Vorbereitung
+LNO LIL OON OLL       108, zweimal
+ONI ONL LLL           Schläger links
+ONI ONL LLO           Schläger rechts
+LOL ONI ONL LOL       Richtung x = 4
+ONI INI NLO           neuer Ball
+
+; ==== Das Spiel
+ONI OIN               wiederhole
+
+; Schläger links: Höhe + (O - L) * 5
+ONI LLL                 Höhe
+LLO ONI ONI ILI         O gehalten?
+LLL ONI ONI ILI         L gehalten?
+OOO LOO OON OOL         Unterschied mal 5 dazu
+ONI INI NNN             begrenzen
+ONI ONL LLL             speichern
+
+; Schläger rechts
+ONI LLO                 Höhe
+ONI LNL LLO ONI OOL     nur 1 Spieler?
+OIN                     dann spielt der Computer
+ONI LLO LNN LLI OON OOL   Höhe + 30
+ONI LLI ONI OOO           kleiner als Ball y? runter
+ONI LLI                   Ball y
+ONI LLO LNL OOL ONI OOO   kleiner als Höhe + 8? hoch
+OOO LLI OON               Unterschied mal 3
+LLL ONI LOL ONI OOO OON   nur wenn der Ball nach rechts fliegt
+OOL                       zur Höhe dazu
+OII                     sonst
+LLI ONI ONI ILI           I gehalten?
+LLN ONI ONI ILI           N gehalten?
+OOO LOO OON OOL           Unterschied mal 5 dazu
+OIO                     Ende
+ONI INI NNN             begrenzen
+ONI ONL LLO             speichern
+
+ONI LNO                 noch Pause?
+OIN                     wenn ja
+ONI LNO LLO OOO           minus 1
+ONI ONL LNO               speichern
+OII                     sonst fliegt der Ball
+ONI LLN ONI LOL OOL ONI ONL LLN   x + Richtung x
+ONI LLI ONI LOO OOL ONI ONL LLI   y + Richtung y
+
+ONI LLI LIL LLN OON ONI OOO   y kleiner als 24?
+OIN                       wenn ja, oben abprallen
+LIL LLN OON ONI ONL LLI     y = 24
+LLL ONI LOO OOO ONI ONL LOO   Richtung y umdrehen
+OIO                       Ende
+ONI ONO LLN LLI LLN ONI LLI ONI OOO   232 kleiner als y?
+OIN                       wenn ja, unten abprallen
+ONI ONO LLN LLI LLN ONI ONL LLI   y = 232
+LLL ONI LOO OOO ONI ONL LOO   Richtung y umdrehen
+OIO                       Ende
+
+ONI LLN LIN ONI OOO       x kleiner als 14?
+ONI LOL LLL ONI OOO OON   und fliegt nach links?
+OIN                       wenn ja
+ONI LLL ONI INI NOI         Schläger links trifft?
+OIN                         wenn ja
+LIN ONI ONL LLN               x = 14
+ONI LLL ONI INI NLL           abprallen
+OIO                         Ende
+OIO                       Ende
+
+ONI ONO LLN LNO LNL ONI LLN ONI OOO   298 kleiner als x?
+LLL ONI LOL ONI OOO OON   und fliegt nach rechts?
+OIN                       wenn ja
+ONI LLO ONI INI NOI         Schläger rechts trifft?
+OIN                         wenn ja
+ONI ONO LLN LNO LNL ONI ONL LLN   x = 298
+ONI LLO ONI INI NLL           abprallen
+OIO                         Ende
+OIO                       Ende
+
+ONI LLN LLL ONI OOO       x kleiner als 0?
+OIN                       wenn ja, Punkt für rechts
+ONI LOI LLO OOL ONI ONL LOI   Punkte + 1
+LOL ONI ONL LOL             Aufschlag nach rechts
+ONI INI NLO                 neuer Ball
+OIO                       Ende
+ONI ONO LLI LLO LLN ONI LLN ONI OOO   312 kleiner als x?
+OIN                       wenn ja, Punkt für links
+ONI LON LLO OOL ONI ONL LON   Punkte + 1
+LLL LOL OOO ONI ONL LOL     Aufschlag nach links
+ONI INI NLO                 neuer Ball
+OIO                       Ende
+OIO                     Ende der Ballbewegung
+
+; Alles zeichnen
+ONI ONI NNI             Bild löschen
+LOI ONI ONI NOO         Farbe Grau
+LIL LLN OON             24, Höhe der ersten Linie     [h]
+LNO OIL                 9-mal, die Mittellinie
+ONI ONO LLO LOO LNO OLN   x 159, y h                  [h 159 h]
+LLN LIL ONI ONI ILO       2 breit, 12 hoch
+LIL LLN OON OOL           h + 24
+OIO                     Ende
+OLI                     h wegwerfen
+LLO ONI ONI NOO         Farbe Weiß
+LLI ONI ONI INO         Zoom 3
+LIN LNL OON LLL ONI ONI NON   gehe zu 112, 0
+ONI LON ONL OLI         Punkte links
+ONI ONO LLO LNL LOL LLL ONI ONI NON   gehe zu 184, 0
+ONI LOI ONL OLI         Punkte rechts
+LLN ONI ONI NOO         Farbe Pink
+LNL ONI LLL LON LNI LOL OON ONI ONI ILO   Schläger links, 6 mal 44
+LON ONI ONI NOO         Farbe Himmelblau
+ONI ONO LLI LLL LON     x 306
+ONI LLO LON LNI LOL OON ONI ONI ILO   Schläger rechts
+LLO ONI ONI NOO         Farbe Weiß
+ONI LLN ONI LLI LNL LNL ONI ONI ILO   Ball, 8 mal 8
+ONI ONI NLO             Bild zeigen
+
+ONI LON LOO ONI OOL     links 5 Punkte?
+ONI LOI LOO ONI OOL     rechts 5 Punkte?
+OOL ONI OII             eins davon? dann raus
+OIO                   Ende des Spiels
+
+; ---- Wer hat gewonnen?
+LLN ONI ONI INO       Zoom 2
+LLI ONI ONI NOO       Farbe Gold
+LNL LON OON           x 48
+LNN LNN OON           y 100
+ONI ONI NON           gehe zu
+ONI LON LOO ONI OOL   links 5 Punkte?
+OIN                   wenn ja
+ONI NNI NNL NIO NNN ILN   Links
+OII                   sonst
+ONI ILO NOL NLN NOI ILI ILN   Rechts
+OIO                   Ende
+INN NON NOL ION NNL NIO NIO ILI INI   gewinnt!
+ONI ONI NLO           Bild zeigen
+III                   Ende
+</script>
+<script id="kern">
 'use strict';
-// Eigenständige Browser-Version der C++-Sprachregeln. Alles läuft lokal.
+// LONI 2, der Sprachkern. Eigenständig und ohne Browser lauffähig, damit Tests/simulator.mjs ihn prüfen kann.
+// Die Firmware muss sich genauso verhalten. Gemeinsame Testfälle stehen in Tests/sprache.txt.
 const keys = 'LONI';
 const encode = n => keys[n>>4] + keys[n>>2 & 3] + keys[n & 3];
 const decode = s => keys.indexOf(s[0])*16 + keys.indexOf(s[1])*4 + keys.indexOf(s[2]);
 const groups = s => s.match(/.{1,3}/g) || [];
-const limit = 3 * 512;
-const pins={led:false,out:false,pressed:false,edges:0};
-function* interpret(s,io) {
-  function fail(i,msg) {
-    const e = new Error('Befehl '+(i+1)+' · '+msg);
-    e.ip = i;
-    throw e;
+const MAX_WORDS=2048, limit=3*MAX_WORDS, MAX_STACK=128, MAX_DEPTH=32, MAX_LOOPS=64, MAX_CALLS=16,
+      MAX_STEPS=100000, MAX_TEXT=1024, FIELD=512, KEEP=16, W=320, H=240;
+// Schrift 8 x 8, ASCII 32 bis 126, acht Byte pro Zeichen
+const FONT='0000000000000000181818180000180066666600000000006666ff66ff666600183e603c067c180062660c18306646003c663c3867663f00060c1800000000000c18303030180c0030180c0c0c18300000663cff3c6600000018187e1818000000000000001818300000007e0000000000000000001818000003060c183060003c666e7666663c001818381818187e003c66060c30607e003c66061c06663c00060e1e667f0606007e607c0606663c003c66607c66663c007e660c18181818003c66663c66663c003c66663e06663c00000018000018000000001800001818300e18306030180e0000007e007e00000070180c060c1870003c66060c180018003c666e6e60623c00183c667e666666007c66667c66667c003c66606060663c00786c6666666c78007e60607860607e007e606078606060003c66606e66663c006666667e666666003c18181818183c001e0c0c0c0c6c3800666c7870786c66006060606060607e0063777f6b6363630066767e7e6e6666003c66666666663c007c66667c606060003c666666663c0e007c66667c786c66003c66603c06663c007e181818181818006666666666663c0066666666663c18006363636b7f77630066663c183c6666006666663c181818007e060c1830607e003c30303030303c00006030180c0603003c0c0c0c0c0c3c0000183c7e1818181800000000000000ff603018000000000000003c063e663e000060607c66667c0000003c6060603c000006063e66663e0000003c667e603c00000e183e1818180000003e66663e067c0060607c666666000018003818183c00000600060606063c0060606c786c66000038181818183c000000667f7f6b630000007c666666660000003c6666663c0000007c66667c606000003e66663e060600007c666060600000003e603c067c0000187e1818180e000000666666663e0000006666663c18000000636b7f3e36000000663c183c660000006666663e0c7800007e0c18307e001c30306030301c001818181818181818380c0c060c0c380000324c0000000000';
+const PALETTE=['#000000','#ffffff','#ff579c','#ffcc33','#f03e3e','#89d5b6','#94c8fb','#8a8a94',
+               '#27407c','#2fae4e','#ff916f','#a06ee0','#8d5a35','#c9c9d2','#fff27a','#20081a'];
+const letterOf = n => String.fromCharCode(97+n-32);
+
+// Zweite Ebene, ONI ONI + Buchstabe: benötigte Zahlen und Beschreibung
+const EXT={
+  t:[1,'Taste gehalten?'], e:[1,'Taste neu gedrückt?'], l:[0,'Bild löschen'], f:[1,'Farbe wählen'],
+  r:[4,'Rechteck x y b h'], g:[2,'Textposition x y'], z:[1,'Zoom'], b:[0,'Bild zeigen'],
+  m:[0,'Muster festlegen'], s:[3,'Muster zeichnen'], h:[1,'Aus dem Feld holen'], a:[2,'Im Feld ablegen'],
+  u:[0,'Uhr in Millisekunden'], n:[2,'Note spielen'], q:[0,'Programm beenden']
+};
+const NEED={16:1,17:2,18:2,19:1,20:2,21:2,22:2,23:2,24:1,25:1,28:1,30:1,80:1,82:1,92:1,
+            store:1,eq:2,lt:2,rnd:1,mod:2,exit:1};
+const PICO=[16,17,18,19,26,28];
+const AFTER_ONI={20:'eq',21:'lt',22:'rnd',23:'mod',24:'store',25:'lit',27:'ext',29:'ret',30:'loop',31:'exit',58:'def',59:'call'};
+
+// Zerlegt Wörter in Befehle. open sagt, was ein angefangener Befehl am Ende noch braucht.
+function split(ops) {
+  const list=[]; let open='';
+  for (let i=0; i<ops.length;) {
+    const c={i,n:1,op:ops[i],arg:0};
+    const bad=msg=>{c.op='bad';c.arg=msg};
+    if (c.op===27) {
+      const m=ops[i+1];
+      c.n=2;
+      if (m===undefined) { open='oni'; c.n=1; }
+      else if (m<16) { c.op='load'; c.arg=m; }
+      else if (m>=32 && m<58) { c.op='upper'; c.arg=m; }
+      else if (PICO.includes(m)) c.op=m+64;
+      else if (AFTER_ONI[m]) {
+        c.op=AFTER_ONI[m];
+        let data=0, kind='';
+        if (c.op==='store') { data=1; kind='number'; }
+        else if (c.op==='lit') { data=3; kind='digit'; }
+        else if (c.op==='def' || c.op==='call' || c.op==='ext') { data=1; kind=c.op==='ext'?'ext':'letter'; }
+        const args=[];
+        while (args.length<data && c.op!=='bad') {
+          const x=ops[i+c.n];
+          if (x===undefined) { open=kind; break; }
+          if (kind==='letter' || kind==='ext') {
+            if (x<32 || x>=58) { bad('Hier fehlt ein Buchstabe.'); break; }
+            if (kind==='ext') {
+              if (!EXT[letterOf(x)]) { bad('ONI ONI '+letterOf(x)+' gibt es nicht.'); break; }
+              c.op=letterOf(x);
+              if (c.op==='m') { data=18; kind='number'; }
+            }
+          } else if (x>(kind==='digit'?9:15)) { bad(kind==='digit'?'Hier fehlt eine Ziffer 0 bis 9.':'Hier fehlt eine Zahl 0 bis 15.'); break; }
+          args.push(x); ++c.n;
+        }
+        if (c.op==='lit') c.arg=args.length===3?args[0]*100+args[1]*10+args[2]:0;
+        else if (c.op==='m') c.arg=args.slice(1);
+        else if (args.length) c.arg=args[0];
+      } else bad('Nach ONI fehlt ein passender Befehl.');
+      if (open) c.op='open';
+    }
+    list.push(c); i+=c.n;
   }
+  return {list,open};
+}
+function failAt(i,msg) {
+  const e=new Error('Befehl '+(i+1)+' · '+msg);
+  e.ip=i; throw e;
+}
+// Prüft das ganze Programm und löst alle Sprungziele auf, bevor etwas läuft.
+function compile(s) {
   if (s.length > limit) throw new Error('Programm zu lang.');
   if (/[^LONIloni]/.test(s)) throw new Error('Nur L, O, N, I sind erlaubt.');
   if (s.length % 3) throw new Error('Die letzte Dreiergruppe ist unvollständig.');
-  const words = groups(s.toUpperCase()), ops = words.map(decode), jump = [], blocks = [];
-  for (let i=0; i<ops.length; ++i) {
-    let op=ops[i];
-    if (ops[i-1]===27 && (op<32 || op>=58)) {
-      if(![16,17,18,19,26,28].includes(op))fail(i-1,'Nach ONI fehlt ein Buchstabe oder ein Pico-Befehl.');
-      op=ops[i]=op+64;
-    }
-    if (op===63 && i!==ops.length-1) fail(i,'III steht nur am Ende.');
-    if (op>=60 && op<63) fail(i,'Dieser Befehl gehört zum Editor.');
-    if (op===28 || op===30) {if(blocks.length>=32)fail(i,'Zu tief verschachtelt.');blocks.push(i)}
-    if (op===31) {
-      const start=blocks.pop();
-      if (ops[start]!==30) fail(i,'OII ohne passendes OIN.');
-      jump[start]=i; blocks.push(i);
-    }
-    if (op===29) {
-      const start=blocks.pop();
-      if (start===undefined) fail(i,'OIO ohne Blockanfang.');
-      jump[start]=i; jump[i]=start;
-    }
-  }
-  if (blocks.length) fail(blocks.pop(),'Am Blockende fehlt OIO.');
-  if (ops[ops.length-1]!==63) fail(ops.length,'Am Ende fehlt III.');
-  const stack=[], loops=[];
-  let out='', previousNumber=false, steps=0;
-  const put=ch=>{out+=ch;previousNumber=false};
-  for(let i=0; i<ops.length; ++i) {
-    if (++steps>100000) fail(i,'Mehr als 100000 Schritte.');
-    const op=ops[i], n=stack.length, top=stack[n-1];
-    const need = k => { if (n<k) fail(i,words[i]+' braucht '+k+(k===1?' Zahl':' Zahlen')+' auf dem Stapel.') };
-    if (op<16) stack.push(op);
-    else if (op>=32 && op<58) put(String.fromCharCode((ops[i-1]===27?65:97)+op-32));
-    else switch (op) {
-      case 16: need(1); stack.push(top); break;
-      case 17: need(2); stack[n-1]=stack[n-2]; stack[n-2]=top; break;
-      case 18: need(2); stack.push(stack[n-2]); break;
-      case 19: need(1); stack.pop(); break;
-      case 20: case 21: case 22: case 23: {
-        need(2);
-        const b=stack.pop(), a=stack.pop();
-        if (op===23 && b===0) fail(i,'Division durch null.');
-        const v=op===20?a+b:op===21?a-b:op===22?a*b:Math.trunc(a/b);
-        if (v< -2147483648 || v>2147483647) fail(i,'Ergebnis außerhalb des 32-Bit-Zahlenbereichs.');
-        stack.push(v); break;
+  const ops=groups(s.toUpperCase()).map(decode), {list:code}=split(ops), blocks=[], subs={};
+  let usesKeys=false, sub=false;
+  code.forEach((c,p)=>{
+    const fail=msg=>failAt(c.i,msg), last=blocks[blocks.length-1];
+    const opens=()=>{ if (blocks.length>=MAX_DEPTH) fail('Zu tief verschachtelt.'); blocks.push(p); };
+    switch (c.op) {
+      case 'bad': fail(c.arg); break;
+      case 'open': fail('Dieser Befehl ist unvollständig.'); break;
+      case 60: case 61: case 62: fail('Dieser Befehl gehört zum Editor.'); break;
+      case 63: if (p!==code.length-1) fail('III steht nur am Ende.'); break;
+      case 't': case 'e': usesKeys=true; break;
+      case 28: case 30: case 'loop': opens(); break;
+      case 'def':
+        if (blocks.length) fail('Unterprogramme stehen nicht in einem Block.');
+        if (subs[c.arg]!==undefined) fail('Unterprogramm '+letterOf(c.arg)+' gibt es schon.');
+        subs[c.arg]=p; sub=true; opens(); break;
+      case 31:
+        if (last===undefined || code[last].op!==30) fail('OII ohne passendes OIN.');
+        code[last].to=p; blocks[blocks.length-1]=p; break;
+      case 29: {
+        if (last===undefined) fail('OIO ohne Blockanfang.');
+        blocks.pop(); code[last].to=p; c.to=last;
+        const first=code[last].op;
+        c.op=first==='def'?'ret':first===28?'next':first==='loop'?'again':'nop';
+        if (first==='def') sub=false;
+        break;
       }
-      case 24: need(1); out+=(previousNumber?' ':'')+top; previousNumber=true;break;
-      case 25:
-        need(1); if (top<32 || top>126) fail(i,'ASCII benötigt 32 bis 126.');
-        put(String.fromCharCode(top));break;
-      case 26: put('\n');break;
-      case 27: break;
-      case 28: case 30:
-        need(1); stack.pop();
-        if (op===28 && top<0) fail(i,'Negative Wiederholungszahl.');
-        if (top===0) i=jump[i];
-        else if (op===28) loops.push(top);
-        break;
-      case 29:
-        if (ops[jump[i]]===28) {
-          if (--loops[loops.length-1]>0) i=jump[i]; else loops.pop();
-        }
-        break;
-      case 31: i=jump[i];break;
-      case 58: put(' ');break;
-      case 59: put('!');break;
-      case 63: return out;
-      case 80: case 82:
-        need(1); if(top!==0 && top!==1)fail(i,'Hier ist 0 oder 1 nötig.');
-        if(op===80)io.led=!!stack.pop(); else io.out=!!stack.pop();
-        break;
-      case 81: stack.push(Number(io.pressed));break;
-      case 83: stack.push(io.edges);io.edges=0;break;
-      case 90: out='';previousNumber=false;break;
-      case 92:
-        need(1);stack.pop();
-        if(top<0||top>600)fail(i,'Die Dauer muss zwischen 0 und 600 liegen.');
-        if(top>0)yield {ms:top*100,out};
-        break;
+      case 'ret': if (!sub) fail('ONI OIO steht nur im Unterprogramm.'); break;
+      case 'exit': {
+        const at=blocks.slice().reverse().find(b=>code[b].op===28||code[b].op==='loop');
+        if (at===undefined) fail('ONI OII steht nur in einer Schleife.');
+        c.to=at; break;
+      }
     }
-    if(stack.length>128)fail(i,'Stapel voll.');
-    if(out.length>1024)fail(i,'Ausgabe voll.');
+  });
+  if (blocks.length) failAt(code[blocks[blocks.length-1]].i,'Am Blockende fehlt OIO.');
+  if (!code.length || code[code.length-1].op!==63) failAt(ops.length,'Am Ende fehlt III.');
+  for (const c of code) if (c.op==='call') {
+    if (subs[c.arg]===undefined) failAt(c.i,'Unterprogramm '+letterOf(c.arg)+' fehlt.');
+    c.to=subs[c.arg];
   }
-  return out;
+  return {code,usesKeys};
 }
 
+// Bildspeicher mit einer Farbnummer pro Pixel
+class Picture {
+  constructor() { this.px=new Uint8Array(W*H); this.reset(); }
+  reset() { this.px.fill(0); this.on=false; this.color=1; this.zoom=2; this.x=this.x0=this.y=0; }
+  clear() { this.px.fill(0); this.x=this.x0=this.y=0; }
+  at(x,y) { this.x=this.x0=x; this.y=y; }
+  rect(x,y,w,h) {
+    const x1=Math.max(0,x), x2=Math.min(W,x+w), y2=Math.min(H,y+h);
+    if (x2<=x1) return;
+    for (let r=Math.max(0,y); r<y2; ++r) this.px.fill(this.color,r*W+x1,r*W+x2);
+  }
+  bits(rows,x,y) {
+    for (let r=0; r<8; ++r) for (let k=0; k<8; ++k)
+      if (rows[r]>>(7-k)&1) this.rect(x+k*this.zoom,y+r*this.zoom,this.zoom,this.zoom);
+  }
+  put(ch) {
+    if (ch==='\n') { this.x=this.x0; this.y+=8*this.zoom; return; }
+    const at=(ch.charCodeAt(0)-32)*16, rows=[];
+    for (let r=0; r<8; ++r) rows.push(parseInt(FONT.substr(at+2*r,2),16));
+    this.bits(rows,this.x,this.y); this.x+=8*this.zoom;
+  }
+}
+// Zufall wie in der Firmware (xorshift32), damit Tests mit festem Startwert gleich laufen
+function makeRandom(seed) {
+  let x=(seed>>>0)||1;
+  return ()=>{ x^=x<<13; x>>>=0; x^=x>>>17; x^=x<<5; x>>>=0; return x; };
+}
+
+// Führt ein Programm aus. yield {ms,out} heißt Pause, yield {frame:true} heißt Bild zeigen.
+function* interpret(s,io) {
+  const {code}=compile(s), stack=[], loops=[], calls=[], vars=new Int32Array(16), shapes={};
+  const pic=io.picture, field=io.field;
+  let out='', lastNumber=false, steps=0, word=0;
+  const fail=msg=>failAt(word,msg);
+  const text=str=>{ if (pic.on) for (const ch of str) pic.put(ch); else out+=str; };
+  const put=ch=>{ text(ch); lastNumber=false; };
+  const push=v=>{ if (v< -2147483648 || v>2147483647) fail('Ergebnis außerhalb des 32-Bit-Zahlenbereichs.'); stack.push(v|0); };
+  const range=(v,lo,hi,what)=>{ if (v<lo || v>hi) fail(what+' muss zwischen '+lo+' und '+hi+' liegen.'); return v; };
+  const pop=()=>stack.pop();
+  for (let p=0;; ++p) {
+    const c=code[p], op=c.op;
+    word=c.i;
+    if (++steps>MAX_STEPS) fail('Mehr als '+MAX_STEPS+' Schritte ohne Bild oder Pause.');
+    const need=(EXT[op]?EXT[op][0]:NEED[op])||0;
+    if (stack.length<need) fail('Hier '+(need===1?'fehlt eine Zahl':'sind '+need+' Zahlen nötig')+' auf dem Stapel.');
+    const top=stack[stack.length-1];
+    if (op<16) push(op);
+    else if (op>=32 && op<58) put(letterOf(op));
+    else switch (op) {
+      case 'upper': put(letterOf(c.arg).toUpperCase()); break;
+      case 16: push(top); break;
+      case 17: { const b=pop(), a=pop(); stack.push(b,a); break; }
+      case 18: push(stack[stack.length-2]); break;
+      case 19: pop(); break;
+      case 20: { const b=pop(); push(pop()+b); break; }
+      case 21: { const b=pop(); push(pop()-b); break; }
+      case 22: { const b=pop(), v=pop()*b; push(v); break; }
+      case 23: case 'mod': {
+        const b=pop(), a=pop();
+        if (b===0) fail('Division durch null.');
+        push(op===23?Math.trunc(a/b):a%b); break;
+      }
+      case 24: text((lastNumber?' ':'')+top); lastNumber=true; break;
+      case 25: if (top<32 || top>126) fail('ASCII benötigt 32 bis 126.'); put(String.fromCharCode(top)); break;
+      case 26: put('\n'); break;
+      case 58: put(' '); break;
+      case 59: put('!'); break;
+      case 'load': push(vars[c.arg]); break;
+      case 'store': vars[c.arg]=pop(); break;
+      case 'lit': push(c.arg); break;
+      case 'eq': { const b=pop(); push(Number(pop()===b)); break; }
+      case 'lt': { const b=pop(); push(Number(pop()<b)); break; }
+      case 'rnd': pop(); if (top<1) fail('Zufall braucht mindestens 1.'); push(io.random()%top); break;
+      case 28:
+        pop(); if (top<0) fail('Negative Wiederholungszahl.');
+        if (!top) p=c.to;
+        else { if (loops.length>=MAX_LOOPS) fail('Zu viele offene Schleifen.'); loops.push(top); }
+        break;
+      case 'next': if (--loops[loops.length-1]>0) p=c.to; else loops.pop(); break;
+      case 'again': p=c.to; break;
+      case 30: pop(); if (!top) p=c.to; break;
+      case 31: p=c.to; break;
+      case 'loop': case 'nop': break;
+      case 'exit':
+        if (pop()) { if (code[c.to].op===28) loops.pop(); p=code[c.to].to; }
+        break;
+      case 'def': p=c.to; break;
+      case 'call':
+        if (calls.length>=MAX_CALLS) fail('Zu viele Unterprogramme ineinander.');
+        calls.push([p,loops.length]); p=c.to; break;
+      case 'ret': { const [back,count]=calls.pop(); loops.length=count; p=back; break; }
+      case 80: case 82:
+        if (top!==0 && top!==1) fail('Hier ist 0 oder 1 nötig.');
+        if (op===80) io.led=!!pop(); else io.out=!!pop();
+        break;
+      case 81: push(Number(io.pressed)); break;
+      case 83: push(io.edges); io.edges=0; break;
+      case 90: out=''; lastNumber=false; pic.reset(); break;     // CLS, zurück zur Textausgabe
+      case 92:
+        range(pop(),0,600,'Die Dauer');
+        if (top>0) { steps=0; yield {ms:top*100,out}; }
+        break;
+      case 't': push(Number(!!io.held(range(pop(),0,3,'Die Taste')))); break;
+      case 'e': push(Number(!!io.tapped(range(pop(),0,3,'Die Taste')))); break;
+      case 'l': pic.on=true; pic.clear(); lastNumber=false; break;
+      case 'f': pic.color=range(pop(),0,15,'Die Farbe'); break;
+      case 'r': { const h=pop(), w=pop(), y=pop(), x=pop(); pic.on=true; pic.rect(x,y,w,h); break; }
+      case 'g': { const y=pop(), x=pop(); pic.on=true; pic.at(x,y); lastNumber=false; break; }
+      case 'z': pic.zoom=range(pop(),1,4,'Der Zoom'); break;
+      case 'b': pic.on=true; steps=0; yield {frame:true,out}; break;
+      case 'm': {
+        const rows=[]; for (let r=0; r<8; ++r) rows.push(c.arg[1+2*r]*16+c.arg[2+2*r]);
+        shapes[c.arg[0]]=rows; break;
+      }
+      case 's': {
+        const y=pop(), x=pop(), nr=pop();
+        if (!shapes[nr]) fail('Muster '+nr+' ist nicht festgelegt.');
+        pic.on=true; pic.bits(shapes[nr],x,y); break;
+      }
+      case 'h': push(field[range(pop(),0,FIELD-1,'Der Feldplatz')]); break;
+      case 'a': { const at=range(pop(),0,FIELD-1,'Der Feldplatz'); field[at]=pop(); break; }
+      case 'u': push(io.now()|0); break;
+      case 'n': { const t=range(pop(),0,600,'Die Dauer'); io.note(range(pop(),0,10000,'Der Ton'),t); break; }
+      case 63: case 'q': return out;
+    }
+    if (stack.length>MAX_STACK) fail('Stapel voll.');
+    if (out.length>MAX_TEXT) fail('Ausgabe voll.');
+  }
+}
+
+// Quelltext mit Kommentaren: Vorn stehen Befehle, ab zwei Leerzeichen oder ; beginnt der Kommentar.
+function parseSource(text) {
+  let code=''; const lines=[];
+  text.split(/\r?\n/).forEach((line,k)=>{
+    const part=line.replace(/\t/g,'  ').trim().split(/ {2,}|;/)[0].trim();
+    if (!part) return;
+    for (const token of part.split(' ')) {
+      if (!/^[LONI]+$/.test(token) || token.length%3)
+        throw Object.assign(new Error('Zeile '+(k+1)+' · „'+token+'“ ist kein Befehl. Befehle sind groß geschrieben, vor Kommentare gehört ; oder zwei Leerzeichen.'),{line:k});
+      code+=token; for (let j=0; j<token.length; j+=3) lines.push(k);
+    }
+  });
+  return {code,lines};
+}
+</script>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
 const programs = [
   {
     "name": "Hello World!",
@@ -460,29 +933,93 @@ const programs = [
     "why": "Fünf Sekunden lang zählen die fallenden Flanken an GP14. Im Browser währenddessen L antippen. Am Pico optional GP6 mit GP14 verbinden. Aktiv 1 bedeutet, dass der Eingang am Ende noch auf Masse liegt."
   }
 ];
+programs.push({name:'Pong',code:parseSource(el('pong').textContent).code,source:el('pong').textContent.trim()+'\n',key:'LIIIILIILIII',
+  why:'Das erste Spiel in LONI 2. L und O bewegen den linken Schläger, zu zweit N und I den rechten. Wer mit der Kante trifft, spielt steile Bälle. Der Quelltext zeigt jeden Schritt mit Erklärung.'});
 const examples=programs.map(p=>p.code.slice(0,-3));
 const exampleNames=programs.map(p=>p.name);
-const labels=['Kopie','Tauschen','2. kopieren','Entfernen','+','−','×','÷','Zahl','ASCII','Umbruch','Groß',
+const labels=['Kopie','Tauschen','2. kopieren','Entfernen','+','−','×','÷','Zahl','ASCII','Umbruch','Groß / mehr',
               'Schleife','Ende','Wenn','Sonst'];
 const descriptions=['Obersten Wert kopieren','Oberste Werte vertauschen','Zweitobersten Wert kopieren','Obersten Wert entfernen',
   'Addieren','Subtrahieren','Multiplizieren','Ganzzahlig teilen','Zahl ausgeben und behalten','ASCII-Zeichen ausgeben (32–126)',
-  'Neue Ausgabezeile','Nächsten Buchstaben großschreiben','Wiederholen','Blockende','Wenn ungleich null','Sonst'];
+  'Neue Ausgabezeile','Nächsten Buchstaben groß oder erweiterter Befehl','Wiederholen','Blockende','Wenn ungleich null','Sonst'];
+const afterOni={16:'Bord-LED',17:'GP14',18:'GP15',19:'IRQ',20:'gleich?',21:'kleiner?',22:'Zufall',23:'Rest',24:'Speichern',
+  25:'Zahl 000',26:'CLS',27:'Spiele …',28:'Pause',29:'Zurück',30:'Endlos',31:'Raus, wenn',58:'Unterprogr.',59:'Aufrufen'};
 const options={
   '':['Zahlen','Befehle','a – p','q – z · Start'],
   L:['0 – 3','4 – 7','8 – 11','12 – 15'],O:['Stapel','Rechnen','Ausgabe','Blöcke'],
   N:['a – d','e – h','i – l','m – p'],I:['q – t','u – x','y z ␣ !','Steuerung']
 };
-function nameOf(n) {
+// mode sagt, was an dieser Stelle erwartet wird, siehe split().open im Kern
+function nameOf(n,mode='') {
+  if(n>=60) return ['Beispiel','Leeren','Zurück','Start'][n-60];
+  const letter=n>=32&&n<58?letterOf(n):'';
+  if(mode==='oni') return n<16?'Variable '+n:letter?letter.toUpperCase():afterOni[n]||'–';
+  if(mode==='number') return n<16?String(n):'–';
+  if(mode==='digit') return n<10?String(n):'–';
+  if(mode==='letter') return letter||'–';
+  if(mode==='ext') return EXT[letter]?EXT[letter][1]:'–';
   if(n<16) return String(n);
   if(n<32) return labels[n-16];
-  if(n<58) return String.fromCharCode(97+n-32);
-  return ['Leerraum','!','Beispiel','Leeren','Zurück','Start'][n-58];
+  return letter||(n===58?'Leerraum':'!');
+}
+// Klartext für einen zerlegten Befehl, für Hinweise und für den automatisch kommentierten Quelltext
+function explain(c) {
+  const name=()=>letterOf(c.arg);
+  if(typeof c.op==='number') {
+    if(c.op<16) return String(c.op);
+    if(c.op<32) return descriptions[c.op-16];
+    if(c.op<58) return letterOf(c.op);
+    return {58:'Leerzeichen',59:'!',63:'Ende',80:'Bord-LED schalten',81:'GP14 lesen',82:'GP15 schalten',83:'IRQ-Zähler holen',
+      90:'Ausgabe löschen',92:'Pause in Zehntelsekunden'}[c.op]||'';
+  }
+  if(EXT[c.op]) return EXT[c.op][1]+(c.op==='m'?' '+c.arg[0]:'');
+  return {load:'Variable '+c.arg+' lesen',store:'In Variable '+c.arg+' speichern',lit:String(c.arg),eq:'Gleich?',lt:'Kleiner?',
+    rnd:'Zufallszahl',mod:'Rest der Division',ret:'Unterprogramm verlassen',loop:'Endlosschleife',exit:'Schleife verlassen, wenn nicht 0',
+    def:'Unterprogramm '+name(),call:'Unterprogramm '+name()+' aufrufen',upper:name().toUpperCase()}[c.op]||'?';
+}
+function commented(code) {
+  const words=groups(code), {list}=split(words.map(decode)); let depth=0;
+  return list.map(c=>{
+    if(c.op===29||c.op===31) depth=Math.max(0,depth-1);
+    const line=words.slice(c.i,c.i+c.n).join(' ').padEnd(20)+'  '+'  '.repeat(depth)+explain(c);
+    if([28,30,31,'loop','def'].includes(c.op)) ++depth;
+    return line;
+  }).join('\n')+'\n';
 }
 
-const el=id=>document.getElementById(id);
+// Speicher im Browser. Ohne Zugriff läuft alles weiter, nur eben ohne Merken.
+const store={
+  get(key,none){try{return JSON.parse(localStorage.getItem('loni.'+key))??none}catch{return none}},
+  set(key,value){try{localStorage.setItem('loni.'+key,JSON.stringify(value));return true}catch{return false}}
+};
+const held=[false,false,false,false], tapped=[false,false,false,false];
+let audio=null, startTime=0;
+const pins={led:false,out:false,pressed:false,edges:0,picture:new Picture(),field:new Int32Array(FIELD),
+  held:n=>held[n], tapped:n=>{const t=tapped[n];tapped[n]=false;return t}, now:()=>performance.now()-startTime,
+  random:makeRandom(Date.now()),
+  note(hz,tenths){
+    if(!hz||!tenths)return;
+    try{
+      audio=audio||new AudioContext();
+      const tone=audio.createOscillator(), volume=audio.createGain();
+      tone.type='square';tone.frequency.value=hz;volume.gain.value=.05;
+      tone.connect(volume).connect(audio.destination);tone.start();tone.stop(audio.currentTime+tenths/10);
+    }catch{}
+  }};
 const buttons=Array.from(document.querySelectorAll('.key'));
-let src='', partial='', finished=false, errorAt=-1, title='', copyTimer;
-let selected=-1,runner=null,timer=null,stopText='',lastFall=-Infinity;
+let src='', partial='', cur=0, finished=false, errorAt=-1, title='', copyTimer;
+let selected=-1,runner=null,timer=null,stopText='',lastFall=-Infinity,usesKeys=false,nextFrame=0,chord=null,runName='';
+const context=el('bild').getContext('2d'), image=context.createImageData(W,H);
+const colors=PALETTE.map(c=>[1,3,5].map(k=>parseInt(c.substr(k,2),16)));
+function paint() {
+  const {px}=pins.picture, d=image.data;
+  for(let i=0,j=0;i<px.length;++i,j+=4){const c=colors[px[i]];d[j]=c[0];d[j+1]=c[1];d[j+2]=c[2];d[j+3]=255}
+  context.putImageData(image,0,0);
+}
+function showPicture(on) {
+  el('bild').hidden=!on; el('result').hidden=on;
+  if(on) paint();
+}
 function lamps() {
   el('led').classList.toggle('lit',pins.led);
   el('led').textContent='Bord-LED '+(pins.led?'an':'aus');
@@ -503,12 +1040,19 @@ function choose(index){
   el('exkey').textContent=programs[index].key;
 }
 function resetPins(){pins.led=pins.out=false;pins.edges=0;lamps()}
+function keepField(){
+  if(!runName)return;
+  const all=store.get('felder',{}), kept=Array.from(pins.field.slice(FIELD-KEEP));
+  if(all[runName]||kept.some(v=>v)){all[runName]=kept;store.set('felder',all)}
+  runName='';
+}
 function cancel(){
-  clearTimeout(timer);timer=null;runner=null;stopText='';
-  resetPins();
+  clearTimeout(timer);clearTimeout(chord);timer=chord=null;runner=null;stopText='';
+  keepField();resetPins();
 }
 function message(text,kind='hint',caption='') {
   const err=kind==='err';
+  showPicture(false);
   el('label').textContent=err?'Fehler':kind==='hint'?'Hinweis':'Ausgabe';
   el('result').textContent=text;
   el('result').className=err?'hint err':kind==='hint'?'hint':text.length>45?'long':'';
@@ -518,50 +1062,51 @@ function message(text,kind='hint',caption='') {
 }
 function render() {
   const view=el('program'), fragment=document.createDocumentFragment();
-  const shown=src+(finished||runner?'III':'');
-  let errorNode;
-  groups(shown).forEach((word,i)=>{
+  const words=groups(src), done=finished||runner;
+  let errorNode, caretNode;
+  const caret=()=>{
     const node=document.createElement('span');
-    node.className=word[0];
-    node.textContent=word;
-    node.title=word+' · '+nameOf(decode(word));
+    node.className='pending';node.textContent=partial;
+    const mark=document.createElement('i');mark.className='caret';
+    node.append(mark);fragment.append(node);caretNode=node;
+  };
+  const shown=done?[...words,'III']:words;
+  shown.forEach((word,i)=>{
+    if(!done&&i===cur)caret();
+    const node=document.createElement('span');
+    node.className=word[0];node.textContent=word;node.dataset.at=i;
     if(i===errorAt) {node.classList.add('wrong');errorNode=node}
     fragment.append(node);
   });
-  if(!finished && !runner) {
-    const node=document.createElement('span');
-    node.className='pending';
-    node.textContent=partial;
-    const caret=document.createElement('i');
-    caret.className='caret';
-    node.append(caret);
-    fragment.append(node);
-  }
+  if(!done&&cur>=shown.length)caret();
+  // Der Hinweis an jedem Wort nennt den ganzen Befehl, zu dem es gehört.
+  const nodes=[...fragment.children].filter(n=>n.dataset.at);
+  for(const c of split(shown.map(decode)).list)
+    for(let k=0;k<c.n;++k) if(nodes[c.i+k]) nodes[c.i+k].title=shown.slice(c.i,c.i+c.n).join(' ')+' · '+explain(c);
   view.replaceChildren(fragment);
-  view.scrollTop = errorNode ? errorNode.getBoundingClientRect().top-view.getBoundingClientRect().top+view.scrollTop : view.scrollHeight;
-  const n=shown.length+partial.length;
-  el('count').textContent=n+(n===1?' Taste':' Tasten');
+  const target=errorNode||caretNode;
+  view.scrollTop=target?target.getBoundingClientRect().top-view.getBoundingClientRect().top+view.scrollTop-view.clientHeight/2:selected===12?0:view.scrollHeight;
+  const n=shown.length;
+  el('count').textContent=n+(n===1?' Wort':' Wörter');
   el('copy').disabled=!!partial || !src;
   for(const id of ['demo','undo','run']) el(id).disabled=!!runner;
+  el('clear').lastChild.textContent=runner?' Stopp':' Leeren';
   if(runner)el('state').textContent='LÄUFT';
   el('result').classList.toggle('art',selected===12 && finished);
-  if(selected===12&&finished)view.scrollTop=0;
+  const mode=split(words.slice(0,cur).map(decode)).open;
   buttons.forEach((b,i)=>{
     const next=partial+b.dataset.key;
-    b.querySelector('small').textContent=runner?['GP14','Stopp · O','–','Stopp · II'][i]:
-        partial==='ON' && src.endsWith('ONI') && i===2 ? 'CLS' :
-        partial==='OL' && src.endsWith('ONI') ? ['Bord-LED','GP14','GP15','IRQ'][i]:
-        partial==='OI' && src.endsWith('ONI') && i===0 ? 'Pause' :
-        partial.length===2?nameOf(decode(next)):options[partial][i];
+    b.querySelector('small').textContent=runner?(usesKeys?['','','',''][i]:['GP14','Stopp · O','–','Stopp · II'][i]):
+        partial.length===2?nameOf(decode(next),mode):
+        mode==='oni'?(partial===''?['Variable','Erweitert','A – P','Q – Z · Unterpr.'][i]:options[partial][i]):options[partial][i];
   });
 }
 function editing(hint) {
   finished=false; errorAt=-1;
   let desc='Tippe L, O, N oder I, um zu beginnen.';
-  if(src) {
-    const last=src.slice(-3), op=decode(last);
-    desc=last+' · '+(op>=16 && op<=31?descriptions[op-16]:op<16?'Lege '+op+' auf den Stapel.':'Ausgabe „'+(op===58?' ':nameOf(op))+'“');
-  }
+  const words=groups(src).slice(0,cur), {list,open}=split(words.map(decode)), last=list[list.length-1];
+  if(last) desc=words.slice(last.i).join(' ')+' · '+(open?{oni:'Jetzt ein Buchstabe oder ein erweiterter Befehl.',number:'Jetzt eine Zahl 0 bis 15.',
+    digit:'Jetzt eine Ziffer 0 bis 9.',letter:'Jetzt ein Buchstabe als Name.',ext:'Jetzt der Buchstabe des Spielebefehls.'}[open]:last.op==='bad'?last.arg:explain(last));
   if(partial) desc=partial.length===1?'Wähle die zweite Taste.':'Die nächste Taste schließt den Befehl ab.';
   message(hint||desc,'hint',partial?(partial.length+' / 3'):'III startet');
   render();
@@ -569,36 +1114,55 @@ function editing(hint) {
 function advance() {
   if(!runner)return;
   try {
-    const next=runner.next();
+    const next=runner.next(), pic=pins.picture;
     lamps();
     if(next.done){
-      runner=null;finished=true;
+      runner=null;clearTimeout(chord);finished=true;keepField();
       message(next.value||'Programm ohne Ausgabe beendet.',next.value?'result':'hint',title||'Fertig');
+      if(pic.on){el('label').textContent='Bild';showPicture(true)}
+      render();
     }else{
-      const frame=next.value;
-      message(frame.out, 'result',selected===14?'Jetzt L tippen · IIO stoppt':'IIO stoppt');
-      timer=setTimeout(advance,frame.ms);
+      const stopHint=usesKeys?'L + O halten oder Esc beendet':'IIO stoppt';
+      if(pic.on){
+        if(el('bild').hidden){message('','result',stopHint);el('label').textContent='Bild';el('state').textContent='LÄUFT';showPicture(true)}
+        else paint();
+      }else{ message(next.value.out,'result',selected===14?'Jetzt L tippen · IIO stoppt':stopHint); render(); }
+      let wait=next.value.ms;
+      if(next.value.frame){                                   // fester Takt, 30 Bilder pro Sekunde
+        const now=performance.now();
+        nextFrame=Math.max(now,nextFrame+1000/30);wait=nextFrame-now;
+      }
+      timer=setTimeout(advance,wait);
     }
   } catch(e) {
     cancel();errorAt=e.ip ?? -1;finished=false;
-    message(e.message,'err','IIN korrigiert');
+    if(errorAt>=0)cur=Math.min(errorAt+1,src.length/3);
+    message(e.message,'err','IIN entfernt das Wort vor dem Cursor');
+    render();markLine(errorAt);
   }
-  render();
 }
 function run() {
   if(partial){ editing('Vervollständige zuerst die Dreiergruppe.');return }
   cancel();errorAt=-1;finished=false;
-  runner=interpret(src+'III',pins);advance();
+  pins.picture.reset();pins.field.fill(0);tapped.fill(false);
+  runName=title||'aktuell';
+  (store.get('felder',{})[runName]||[]).forEach((v,i)=>pins.field[FIELD-KEEP+i]=v);
+  try{usesKeys=compile(src+'III').usesKeys}catch{usesKeys=false}
+  startTime=nextFrame=performance.now();
+  runner=interpret(src+'III',pins);
+  render();advance();
 }
-function clearAll() {cancel();selected=-1;src='';partial='';title='';editing()}
+// Stoppen behält das Programm, damit ein langes Programm nicht verloren geht.
+function stop(){ if(!runner)return; cancel(); editing('Gestoppt. III startet neu, IIO leert.'); }
+function clearAll() {if(runner){stop();return} cancel();selected=-1;src='';cur=0;partial='';title='';lineOf=null;editing()}
 function undo() {
   if(partial) partial='';
-  else {src=src.slice(0,-3);selected=-1;title=''}
+  else if(cur){src=src.slice(0,3*cur-3)+src.slice(3*cur);cur--;selected=-1;lineOf=null}
   editing();
 }
+function put(code,name,index=-1) {cancel();src=code;cur=code.length/3;partial='';title=name;selected=index;lineOf=null}
 function loadExample(index,immediate) {
-  cancel();choose(index);selected=index;
-  src=examples[index]; partial='';title=exampleNames[index];
+  choose(index);put(examples[index],exampleNames[index],index);
   if(immediate) run(); else editing(title+' geladen. Tippe III zum Starten.');
 }
 function demo() {
@@ -608,35 +1172,53 @@ function demo() {
   if(!partial && n>0 && n<=examples.length)loadExample(n-1,false);
   else editing('Leere dein Programm zuerst mit IIO.');
 }
+let fresh=false;                       // Nach einem Lauf ersetzt das erste neue Wort das alte Programm.
 function keypress(ch) {
   if(runner){
     stopText=(stopText+ch).slice(-3);
-    if(stopText==='IIO')clearAll();
+    if(stopText==='IIO'&&!usesKeys)stop();
     return;
   }
-  if(finished) {src='';title='';finished=false;selected=-1}
+  if(finished)fresh=true;
   partial+=ch;
   if(partial.length<3){editing();return}
-  const word=partial;partial='';
+  const word=partial, replace=fresh;partial='';fresh=false;
   if(word==='III')run();
-  else if(word==='IIL')demo();
+  else if(word==='IIL'){if(replace){src='';cur=0}demo()}
   else if(word==='IIO')clearAll();
   else if(word==='IIN')undo();
-  else if(src.length>=limit-3) editing('Programm voll. Tippe III zum Starten.');
-  else {src+=word;selected=-1;title='';editing()}
+  else {
+    if(replace){src='';cur=0;title=''}
+    if(src.length>=limit-3){editing('Programm voll. Tippe III zum Starten.');return}
+    src=src.slice(0,3*cur)+word+src.slice(3*cur);cur++;selected=-1;lineOf=null;editing();
+  }
 }
-let heldL=false;
-function captureButton(b,always) {
+// Tasten halten, für Spiele. L + O eine Sekunde halten beendet jedes Programm.
+function press(i) {
+  if(!held[i])tapped[i]=true;
+  held[i]=true;buttons[i].classList.add('down');
+  if(i===0&&runner)contact(true);
+  if(runner&&held[0]&&held[1]&&!chord)chord=setTimeout(()=>{chord=null;stop()},1000);
+}
+function release(i) {
+  held[i]=false;buttons[i].classList.remove('down');
+  if(i===0)contact(false);
+  if(i<2){clearTimeout(chord);chord=null}
+}
+const releaseAll=()=>held.forEach((_,i)=>release(i));
+buttons.forEach((b,i)=>{
+  let skip=false;
   b.addEventListener('pointerdown',e=>{
-    if(!always&&!runner)return;
-    b.setPointerCapture(e.pointerId);
-    contact(true);
-    if(!always)heldL=true;
+    skip=!!runner;
+    if(!runner)return;
+    b.setPointerCapture(e.pointerId);press(i);keypress(b.dataset.key);
   });
-  for(const ev of ['pointerup','pointercancel','lostpointercapture']) b.addEventListener(ev,()=>contact(false));
-}
-captureButton(el('gp14'),true);
-captureButton(buttons[0],false);
+  for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>release(i));
+  b.addEventListener('click',()=>{if(skip){skip=false;return}keypress(b.dataset.key)});
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+});
+el('gp14').addEventListener('pointerdown',e=>{el('gp14').setPointerCapture(e.pointerId);contact(true)});
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])el('gp14').addEventListener(ev,()=>contact(false));
 el('gp14').onclick=e=>{if(e.detail===0){contact(true);contact(false)}};
 programs.forEach((p,i)=>{
   const option=document.createElement('option');
@@ -645,36 +1227,41 @@ programs.forEach((p,i)=>{
 });
 el('pick').onchange=()=>choose(Number(el('pick').value));
 el('load').onclick=()=>loadExample(Number(el('pick').value),false);
-el('play').onclick=()=>loadExample(Number(el('pick').value),true);
-for (const b of buttons)b.addEventListener('click',()=>{
-  if(heldL&&b===buttons[0]){heldL=false;return}
-  if(b===buttons[0]&&runner){contact(true);contact(false);return}
-  keypress(b.dataset.key);
-});
+el('play').onclick=()=>{loadExample(Number(el('pick').value),true);el('play').blur()};
+const typing=e=>e.target.closest&&e.target.closest('textarea,input,select');
 document.addEventListener('keydown',e=>{
-  if(e.ctrlKey||e.altKey||e.metaKey||!/^([loni])$/i.test(e.key))return;
+  if(e.key==='Escape'&&runner){e.preventDefault();stop();return}
+  if(typing(e)||e.ctrlKey||e.altKey||e.metaKey)return;
+  const jump={ArrowLeft:cur-1,ArrowRight:cur+1,Home:0,End:src.length/3}[e.key];
+  if(jump!==undefined&&!runner&&!partial&&src){e.preventDefault();cur=Math.max(0,Math.min(src.length/3,jump));fresh=false;editing();return}
+  if(!/^([loni])$/i.test(e.key))return;
   e.preventDefault();
   if(e.repeat)return;
-  const key=e.key.toUpperCase(), button=buttons[keys.indexOf(key)];
-  button.classList.add('down');if(key==='L'&&runner)contact(true);keypress(key);
+  const key=e.key.toUpperCase();
+  press(keys.indexOf(key));keypress(key);
 });
 document.addEventListener('keyup',e=>{
-  const button=buttons[keys.indexOf(e.key.toUpperCase())];
-  if(button)button.classList.remove('down');
-  if(e.key.toUpperCase()==='L')contact(false);
+  const i=e.key.length===1?keys.indexOf(e.key.toUpperCase()):-1;
+  if(i>=0)release(i);
 });
-window.addEventListener('blur',()=>{buttons.forEach(b=>b.classList.remove('down'));heldL=false;contact(false)});
+window.addEventListener('blur',releaseAll);
+el('program').onclick=e=>{
+  const at=e.target.dataset.at;
+  if(at===undefined||runner||partial)return;
+  cur=Math.min(Number(at)+1,src.length/3);fresh=false;editing();
+};
 document.addEventListener('paste',e=>{
-  const raw=e.clipboardData.getData('text');
+  if(typing(e))return;
+  const raw=e.clipboardData.getData('text').trim();
   e.preventDefault();
   if(raw.length>limit || /[^loniLONI]/.test(raw) || raw.length%3 || !/III$/i.test(raw) ||
-    groups(raw.toUpperCase()).slice(0,-1).some(w=>w.startsWith('II'))) {
-    message('Bitte nur ein vollständiges LONI-Programm mit III am Ende einfügen.','err');return;
+    groups(raw.toUpperCase()).slice(0,-1).some(w=>w.startsWith('II')&&w!=='III'&&w[2]!=='I')) {
+    message('Bitte nur ein vollständiges LONI-Programm mit III am Ende einfügen. Programme mit Kommentaren gehören unten in den Quelltext.','err');return;
   }
-  selected=-1;src=raw.toUpperCase().slice(0,-3);partial='';title='';run();
+  put(raw.toUpperCase().slice(0,-3),'');run();
 });
-el('run').onclick=run; el('demo').onclick=demo; el('undo').onclick=undo; el('clear').onclick=clearAll;
-document.querySelectorAll('[data-example]').forEach(b=>b.onclick=()=>loadExample(Number(b.dataset.example),true));
+el('run').onclick=()=>{el('run').blur();run()}; el('demo').onclick=demo; el('undo').onclick=undo; el('clear').onclick=clearAll;
+document.querySelectorAll('[data-example]').forEach(b=>b.onclick=()=>{b.blur();loadExample(Number(b.dataset.example),true)});
 el('more').ontoggle=()=>{
   el('guide').hidden=!el('more').open;
   if(el('more').open)el('guide').scrollIntoView({block:'nearest'});
@@ -693,6 +1280,95 @@ el('copy').onclick=async()=>{
   label.textContent=ok?'Kopiert!':'Blockiert';
   clearTimeout(copyTimer);copyTimer=setTimeout(()=>label.textContent='Kopieren',1800);
 };
+
+// ---- Quelltext und eigene Programme
+const area=el('quelle'), nameBox=el('name');
+let saved=area.value, lineOf=null;     // lineOf: Zeile zu jedem Wort, solange der Rechner genau diesen Text ausführt
+const note=(text,err=false)=>{el('meldung').textContent=text;el('meldung').className=err?'err':''};
+const library=()=>store.get('programme',{});
+function listLibrary(pick='') {
+  const names=Object.keys(library()).sort((a,b)=>a.localeCompare(b));
+  el('eigene').replaceChildren(...(names.length?names:['']).map(n=>{
+    const o=document.createElement('option');o.value=n;o.textContent=n||'noch keine gespeichert';return o}));
+  if(pick)el('eigene').value=pick;
+  el('laden').disabled=el('loeschen').disabled=!names.length;
+}
+// Alles, was etwas überschreibt, braucht einen zweiten Klick.
+function twice(button,needed,question,action) {
+  if(!needed||button.dataset.sure){delete button.dataset.sure;button.textContent=button.dataset.text||button.textContent;action();return}
+  button.dataset.text=button.textContent;button.dataset.sure='1';button.textContent=question;
+  setTimeout(()=>{if(button.dataset.sure){delete button.dataset.sure;button.textContent=button.dataset.text}},4000);
+}
+const changed=()=>area.value.trim()!==''&&area.value!==saved;
+function setArea(text,name) {area.value=text;saved=text;if(name!==undefined)nameBox.value=name;keepDraft();}
+const keepDraft=()=>store.set('entwurf',{text:area.value,name:nameBox.value,saved});
+function markLine(word) {
+  if(!lineOf||word<0)return;
+  const line=lineOf[Math.min(word,lineOf.length-1)], rows=area.value.split('\n');
+  const from=rows.slice(0,line).join('\n').length+(line?1:0);
+  note('Zeile '+(line+1)+' · '+el('result').textContent,true);
+  area.focus();area.setSelectionRange(from,from+rows[line].length);
+  area.scrollTop=Math.max(0,line-5)*parseFloat(getComputedStyle(area).lineHeight);
+}
+function startSource() {
+  let parsed;
+  try{parsed=parseSource(area.value)}
+  catch(e){
+    note(e.message,true);
+    const rows=area.value.split('\n'), from=rows.slice(0,e.line).join('\n').length+(e.line?1:0);
+    area.focus();area.setSelectionRange(from,from+rows[e.line].length);return;
+  }
+  if(!parsed.code){note('Hier steht noch kein Programm.',true);return}
+  const code=parsed.code.endsWith('III')?parsed.code.slice(0,-3):parsed.code;
+  put(code,nameBox.value.trim()||'aktuell');lineOf=parsed.lines;
+  note(parsed.code.length/3+' Wörter');
+  el('starten').blur();document.querySelector('.case').scrollIntoView({block:'start'});
+  run();
+}
+function saveSource() {
+  const name=nameBox.value.trim();
+  if(!/^[A-Za-z]{1,12}$/.test(name)){note('Der Name braucht 1 bis 12 Buchstaben, ohne Umlaute und Ziffern.',true);nameBox.focus();return}
+  const all=library();
+  twice(el('speichern'),name in all&&all[name]!==area.value,'Überschreiben?',()=>{
+    all[name]=area.value;
+    if(!store.set('programme',all)){note('Der Browser erlaubt hier kein Speichern. Nimm „Als Datei“.',true);return}
+    saved=area.value;keepDraft();listLibrary(name);note('„'+name+'“ gespeichert.');
+  });
+}
+el('starten').onclick=startSource;
+el('speichern').onclick=saveSource;
+el('laden').onclick=()=>twice(el('laden'),changed(),'Änderungen verwerfen?',()=>{
+  const name=el('eigene').value;setArea(library()[name],name);note('„'+name+'“ geladen.')});
+el('loeschen').onclick=()=>twice(el('loeschen'),true,'Wirklich löschen?',()=>{
+  const all=library(), name=el('eigene').value;delete all[name];store.set('programme',all);listLibrary();note('„'+name+'“ gelöscht.')});
+el('holen').onclick=()=>{
+  if(!src){note('Der Rechner ist leer.',true);return}
+  twice(el('holen'),changed(),'Änderungen verwerfen?',()=>{
+    const p=programs[selected];
+    setArea(p&&p.source||commented(src+'III'),(title||'').replace(/[^A-Za-z]/g,'').slice(0,12));
+    note('Programm mit Erklärungen übernommen.')});
+};
+el('sichern').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([area.value],{type:'text/plain'}));
+  a.download=(nameBox.value.trim()||'Programm')+'.loni';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+};
+el('oeffnen').onclick=()=>twice(el('oeffnen'),changed(),'Änderungen verwerfen?',()=>el('datei').click());
+el('datei').onchange=async()=>{
+  const file=el('datei').files[0];el('datei').value='';
+  if(!file)return;
+  const text=(await file.text()).replace(/^\uFEFF/,'').replace(/\r\n/g,'\n');
+  setArea(/^[LONI]+\s*$/.test(text)&&text.trim().length%3===0?commented(text.trim()):text,file.name.replace(/\.[^.]*$/,'').replace(/[^A-Za-z]/g,'').slice(0,12));
+  note(file.name+' geöffnet.');
+};
+area.oninput=()=>{lineOf=null;keepDraft()};nameBox.oninput=keepDraft;
+area.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();startSource()}});
+{
+  const draft=store.get('entwurf',null);
+  if(draft&&draft.text){area.value=draft.text;nameBox.value=draft.name||'';saved=draft.saved??''}
+  listLibrary();
+}
+
 for(let n=0;n<60;n++){
   const item=document.createElement('code');
   item.textContent=encode(n);
@@ -703,6 +1379,15 @@ for(let n=0;n<60;n++){
     el(n<16?'numbers':'letters').append(item);
   }
 }
+for(const [letter,[,text]] of Object.entries(EXT)) {
+  const row=document.createElement('div'), item=document.createElement('code');
+  item.textContent='ONI ONI '+encode(letter.charCodeAt(0)-97+32);
+  row.append(item,letter+' · '+text);el('spiele').append(row);
+}
+PALETTE.forEach((c,i)=>{
+  const item=document.createElement('code'), dot=document.createElement('i');
+  dot.className='dot';dot.style.background=c;item.append(dot,String(i));el('farben').append(item);
+});
 loadExample(12,true);
 </script>
 </body>

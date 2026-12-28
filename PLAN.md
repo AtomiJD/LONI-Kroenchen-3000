@@ -1,6 +1,6 @@
 # Plan: LONI 2
 
-Stand 28.12.2026, Entwurf zum gemeinsamen Durchgehen. Umgesetzt ist bisher nur der Hauptordner mit Git (E8).
+Stand 28.12.2026. Alle Entscheidungen sind getroffen. Fertig sind der Hauptordner mit Git (E8), der Sprachkern im Browser-Simulator und Pong in LONI. Die Firmware kennt die neuen Befehle noch nicht.
 
 **Ziel:** LONI wird eine vollständige kleine Programmiersprache. Programme lassen sich auf dem Pico speichern und laden.
 Das erste Spiel in LONI ist Pong. Space Invaders ist der Maßstab für das Sprachdesign.
@@ -16,11 +16,11 @@ Das erste Spiel in LONI ist Pong. Space Invaders ist der Maßstab für das Sprac
 |---|---|---|
 | E1 | Variablen: Nummern oder Buchstaben? | 16 Nummern (0 bis 15). Lesen kostet nur 2 Wörter, mit Buchstaben wären es 3. Invaders braucht geschätzt 15 davon (Schiff, Schuss x/y, Block x/y/Richtung, Animation, Restgegner, Punkte, Leben, Level, Takt, drei Hilfswerte), Bomben liegen im Feld. Das ist knapp, aber machbar. **Entschieden 28.12.2026: ja.** |
 | E2 | Wie erreicht man das Menü und beendet ein Spiel? | L und O zusammen eine Sekunde halten. In Spielen sind das Gegenrichtungen, die niemand gleichzeitig braucht. L + I scheidet aus, das wäre Laufen und Schießen. **Entschieden 28.12.2026: ja.** |
-| E3 | Wie heißen gespeicherte Programme? | Kurzer Name aus Buchstaben, höchstens 12 Zeichen. |
-| E4 | Bildkoordinaten | Echte Pixel, 320 × 240. Vorläufig, bis die Bildrate in Schritt 0 gemessen ist. |
-| E5 | Lange Programme am PC schreiben und per USB schicken? | Ja, zusätzlich zum Tippen am Gerät. |
-| E6 | Ton? | Befehl vorsehen, Piezo an GP15 später. |
-| E7 | Nur noch Pico 2? | Ja. Der Pico 1 hat für Invaders wenig RAM-Reserve. |
+| E3 | Wie heißen gespeicherte Programme? | Kurzer Name aus Buchstaben, höchstens 12 Zeichen. **Entschieden 28.12.2026: ja.** |
+| E4 | Bildkoordinaten | Echte Pixel, 320 × 240. Vorläufig, bis die Bildrate in Schritt 0 gemessen ist. **Entschieden 28.12.2026: ja.** |
+| E5 | Lange Programme am PC schreiben und per USB schicken? | Ja, zusätzlich zum Tippen am Gerät. **Entschieden 28.12.2026: ja.** |
+| E6 | Ton? | Befehl vorsehen, Piezo an GP15 später. **Entschieden 28.12.2026: ja.** |
+| E7 | Welche Geräte? | **Entschieden 28.12.2026:** Pico 2 und Pico 2 W, jeweils mit eigener UF2. Kein Pico 1, er hat für Invaders wenig RAM-Reserve. |
 | E8 | Diesen Ordner zum Hauptordner machen und ein Git-Repository anlegen? | Ja. `LONI-Pico` bleibt unverändert als altes Archiv liegen. **Entschieden 28.12.2026: ja.** |
 | E9 | Sprache der Dokumentation | **Entschieden 28.12.2026: Deutsch**, als Ausnahme von der globalen Regel. |
 
@@ -169,14 +169,16 @@ Das Bearbeiten ist wichtiger, als es klingt: Heute kann man nur am Ende anfügen
 
 ### 4.3 Übertragung per USB
 
-Pong wird grob geschätzt 200 bis 300 Wörter lang, also bis zu 900 Tastendrücke. Am PC geht das besser.
+Pong ist 706 Wörter lang, also 2.118 Tastendrücke. Die erste Schätzung von 200 bis 300 Wörtern war viel zu niedrig. Invaders wird eher länger, daher sind Quelltext am PC und Übertragung per USB nicht Beiwerk, sondern der Hauptweg. Ob 2.048 Wörter reichen, zeigt Invaders im Simulator, bevor die Firmware festgelegt wird.
 
 - Zeilen mit `:` am Anfang sind Befehle an den Pico: `:list`, `:put`, `:get`, `:run`, `:stop`, `:del`.
 - Einzelne Buchstaben funktionieren über USB weiter wie heute.
-- Am PC dürfen Programme Kommentare haben, wie in Beispiele.md. Ein jdBasic-Werkzeug entfernt sie und schickt nur den Code.
+- Am PC dürfen Programme Kommentare haben, der Simulator kann das schon (Beispiel: Spiele/Pong.loni). Ein jdBasic-Werkzeug entfernt sie und schickt nur den Code.
 - jdBasic hat dafür fertige Befehle (`SERIAL.OPEN` und weitere). Mit dem Pico ausprobiert ist das noch nicht.
 
 ## 5. Umsetzung in Schritten
+
+**Neue Reihenfolge seit 28.12.2026:** Der Simulator kommt zuerst, weil gerade kein Pico zur Hand ist. Sprachkern, Grafik und Pong sind dort fertig und dienen der Firmware als Vorlage. Die Schritte 0 bis 3 holen das auf dem Pico nach.
 
 Jeder Schritt endet mit etwas, das du auf dem Gerät ausprobieren kannst.
 
@@ -184,8 +186,8 @@ Jeder Schritt endet mit etwas, das du auf dem Gerät ausprobieren kannst.
 
 - Dieser Ordner wird der Hauptordner. Simulator, Tests und `.loni`-Dateien aus `LONI-Pico` herüberkopieren.
 - Git-Repository anlegen, die heutige UF2 als Version 1 aufheben.
-- Pico-Paket und die drei Adafruit-Bibliotheken installieren. Die Arduino-CLI ist in der Arduino IDE schon enthalten.
-- Tests auf das neue Display umstellen und mit Visual Studio übersetzen. Das `g++` auf diesem PC baut nur für ARM.
+- Vorschlag: mit dem pico-sdk 2.3.0 unter WSL bauen, wie die jdBasic-Demos in cc/embedded/pico. SDK, Compiler und LittleFS sind schon da, die Boards `pico2` und `pico2_w` ebenfalls. Dafür brauchen wir einen eigenen kleinen Treiber für das ST7789-Display statt der Adafruit-Bibliotheken. Die Alternative ist das Arduino-Paket.
+- Tests auf das neue Display umstellen und mit dem g++ unter WSL übersetzen.
 - Auf dem Pico messen, wie lange ein volles Bild wirklich braucht. Davon hängen E4 und der Takt von `b` ab.
 
 **Fertig, wenn** die unveränderte Firmware selbst gebaut auf dem Pico läuft und alle 15 Beispiele stimmen.
@@ -194,7 +196,7 @@ Jeder Schritt endet mit etwas, das du auf dem Gerät ausprobieren kannst.
 
 - Alle Befehle aus 2.1, dazu das Feld (`h`, `a`) und die Uhr.
 - Neue Grenzen aus Abschnitt 3.
-- Je Befehl mindestens ein Test für richtig und einer für falsch benutzt.
+- Dieselben Testfälle wie im Simulator bestehen: Tests/sprache.txt
 
 **Fertig, wenn** ein Zahlenspiel in LONI läuft, zum Beispiel ein Würfel mit Zufall und Unterprogramm.
 
@@ -212,7 +214,7 @@ Jeder Schritt endet mit etwas, das du auf dem Gerät ausprobieren kannst.
 
 **Fertig, wenn** diese Messung mindestens 20, besser 30 Bilder pro Sekunde ergibt. Damit ist Invaders abgesichert, bevor wir es schreiben.
 
-### Schritt 4: Pong in LONI
+### Schritt 4: Pong in LONI (im Simulator fertig)
 
 1. Schläger bewegen
 2. Ball und Abprallen
@@ -221,7 +223,7 @@ Jeder Schritt endet mit etwas, das du auf dem Gerät ausprobieren kannst.
 
 **Fertig, wenn** es Spaß macht und als Beispiel 16 mit Erklärung in Beispiele.md steht.
 
-### Schritt 5: Simulator und Spickzettel
+### Schritt 5: Simulator und Spickzettel (Simulator fertig)
 
 - Der Browser-Simulator hat einen eigenen Interpreter in JavaScript und braucht alle neuen Befehle.
 - Gemeinsame Testprogramme mit erwarteter Ausgabe laufen gegen beide Interpreter, damit sie nicht auseinanderlaufen.
@@ -243,7 +245,7 @@ Ton, Hangman (eine Wortliste bräuchte einen Befehl für Text im Programm), weit
 | Risiko | Vorsorge |
 |---|---|
 | Invaders wird zu langsam | Messung schon in Schritt 3, Reserven in Abschnitt 3 |
-| Programme werden mit drei Tasten pro Wort sehr lang | kurze Codes für Variablen, Unterprogramme, Bearbeiten, USB |
+| Programme werden mit drei Tasten pro Wort sehr lang (Pong: 706 Wörter) | Quelltext am PC, Übertragung per USB, Unterprogramme, Cursor im Editor |
 | Zwei Interpreter verhalten sich verschieden | gemeinsame Testprogramme |
 | Neue Befehle ändern alte Programme | die 15 Beispiele laufen bei jedem Schritt als Test mit |
 | L + O ist unbequem oder wird aus Versehen gehalten | in Schritt 2 am Gerät ausprobieren, vor dem Pong-Bau |
