@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LONI Pico · 15 Programme</title>
+<style>
+:root {
+  color-scheme:light; --ink:#242f30; --muted:#52605c; --rim:#aba998;
+  --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --yellow:#ffd67b; --orange:#ff916f; --mint:#89d5b6; --blue:#94c8fb;
+}
+* {box-sizing:border-box}
+body {margin:0; color:var(--ink); background-color:#e7ebe5;
+  background-image:radial-gradient(#bac5bc94 .9px, transparent .9px);
+  background-size:18px 18px; font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,summary {font:inherit; color:inherit; cursor:pointer; touch-action:manipulation}
+button {border:none; padding:0; background:none}
+:focus-visible {outline:3px solid #006f6e;outline-offset:4px}
+main {max-width:854px; margin:auto; padding:clamp(22px,6vh,68px) 20px 36px}
+.case {background:linear-gradient(120deg,#faf7eb,#eae7da); border:1px solid #a9a998;
+  box-shadow:inset 0 2px 2px #fff, inset 0 -3px 4px #b8b7a966,0 6px 0 -1px #cecabb,
+             0 7px 0 -1px #aaa696,0 17px 23px -8px #2b39372e,0 33px 52px -25px #34453f40;
+  padding:clamp(18px,3.8vw,33px); border-radius:30px}
+header,.brand,.status,.row,.copy,.examples,.badge,.controls,.helpbar {display:flex;align-items:center}
+header,.row,.controls,.helpbar {justify-content:space-between}
+header {margin:0 3px 20px}
+h1 {font:1000 36px/1 "Arial Black","DejaVu Sans",sans-serif; letter-spacing:-2.2px;margin:0;
+  color:#263332;transform:skewX(-7deg);text-shadow:0 1px white}
+.stripes {display:flex;gap:3px;transform:skewX(-20deg);height:23px;margin:2px 0 0 12px}
+.stripes i {width:6px;border-radius:1px;background:var(--c)}
+.tag {margin:4px 0 0 20px; font-weight:550; color:#4b5753; font-size:14px}
+.status {gap:9px;font:700 12px var(--mono);letter-spacing:1.2px;color:#42504d}
+.diode {width:10px;height:10px;border-radius:50%;background:#32b07e;border:1px solid #487561;
+  box-shadow:0 0 5px #5bea9d, inset 0 1px 2px #d5ffe6}
+.error .diode {background:#ed7650;box-shadow:none;border-color:#ab4e37}
+.vent {width:65px;height:21px;margin-right:12px;
+  background:repeating-linear-gradient(90deg,#888779 0px,#b6b5a7 3px,#fffff5 4px,transparent 5px,transparent 9px);
+  border-radius:3px}
+.display {background:#182829;color:#e4faeb; font-family:var(--mono);padding:15px 20px 17px;
+  border:5px solid #34413f;border-radius:15px;
+  box-shadow:0 -2px 0 #111c1b,0 2px 1px #fff,0 0 0 1px #a4a295,inset 0 3px 10px #081516b0}
+.row {min-height:26px;gap:12px}
+.label {text-transform:uppercase;letter-spacing:1.8px;font-size:12px;font-weight:650;color:#9eb8b1}
+.count {margin-left:auto;color:#a6bcb6;font-size:12px}
+.copy {font-size:12px;color:#cde2d8;gap:6px;padding:4px 2px}
+.copy svg {width:14px;height:14px}
+.copy:focus-visible {outline-color:#99d9c0}
+.copy:hover {color:white;text-decoration:underline}
+.copy:disabled {opacity:.5;cursor:default}
+#program {display:flex;flex-wrap:wrap;column-gap:.65em;line-height:1.55;align-content:flex-start;
+  font-size:clamp(17px,2.4vw,21px);font-weight:bold; letter-spacing:.03em;
+  min-height:3.1em;max-height:6.2em;overflow:auto;scrollbar-color:#698680 transparent;
+  margin:8px 0 13px;user-select:text;overflow-wrap:anywhere}
+#program span {color:var(--c)}
+#program .pending {color:#ebf9ec}
+#program .ghost {color:#759388}
+#program .wrong {box-shadow:inset 0 -2px #ff8764;color:#ffb19b}
+#program .caret {height:1.07em;width:.47em;background:#b8f4cf;display:inline-block;vertical-align:-.18em}
+.L {--c:var(--yellow);--edge:#bf8b37;--top:#ffeaa6;--bottom:#f6bf55}
+.O {--c:var(--orange);--edge:#b65740;--top:#ffaf8e;--bottom:#f47f5c}
+.N {--c:var(--mint);--edge:#528f7a;--top:#aae8cd;--bottom:#77c9aa}
+.I {--c:var(--blue);--edge:#5a8fb9;--top:#b7dcff;--bottom:#83b9ef}
+.output {border-top:1px dashed #51615c;padding-top:10px}
+#caption {font-size:12px;text-align:right;color:#a6bcb6}
+#result {font:600 clamp(21px,3.4vw,29px)/1.4 var(--mono);color:#ccffce;
+  white-space:pre-wrap;overflow-wrap:anywhere;min-height:1.4em;max-height:5.6em;
+  margin:5px 0 0;overflow:auto;scrollbar-color:#698680 transparent}
+#result.hint {font:400 15px/1.45 system-ui,sans-serif;min-height:2.7em;color:#bed3cb;display:flex;align-items:center}
+#result.err {color:#ffb199}
+#result.long {font-size:18px;min-height:2.25em}
+.keyboard {display:grid;grid-template-columns:repeat(4,1fr);margin:23px 0 14px;padding:8px 8px 16px;
+  background:#40413a;gap:8px;border-radius:17px;box-shadow:inset 0 3px 6px #161815d6,0 2px 1px #fff,0 -1px 0 #868577}
+.key {position:relative;min-width:0;height:clamp(84px,14vw,119px);border:1px solid #353d37;
+  border-radius:12px;background:linear-gradient(156deg,var(--top),var(--c) 55%,var(--bottom));
+  color:#192b2d;user-select:none;transition:transform 55ms,box-shadow 55ms;
+  box-shadow:inset 0 2px 1px #ffffff90,inset 0 -2px 2px #0001,0 7px 0 var(--edge),
+  0 9px 0 #252e29,0 10px 6px #0008;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.key::before {content:"";position:absolute;inset:5px 6px 8px 6px;border-radius:8px;
+  background:linear-gradient(350deg,#ffffff22,transparent 50%,#00000006);border:1px solid #ffffff42;pointer-events:none}
+.key b {font:800 clamp(34px,6.3vw,54px)/1 var(--mono);text-shadow:0 1px #fff9}
+.key small {font-size:14px;font-weight:600;line-height:1.2;overflow-wrap:anywhere;max-width:95%}
+.key em {position:absolute;top:10px;right:13px;font:600 13px var(--mono);opacity:.7}
+.key:active, .key.down {transform:translateY(6px);box-shadow:inset 0 1px 1px #fff7,0 2px 0 var(--edge),0 4px 3px #0008}
+.key:focus-visible {outline-color:white;outline-offset:-4px}
+.controls {gap:6px; justify-content:space-around; margin-bottom:-4px}
+.controls button {display:flex; gap:8px;align-items:center;justify-content:center;
+  padding:7px 4px;border-radius:6px;font-size:14px;font-weight:550}
+kbd,code {font:700 .95em var(--mono)}
+kbd {border:1px solid #b1b2a7;box-shadow:0 1px #babbae;background:#f8f6ee;border-radius:5px;padding:3px 5px;line-height:1.05;letter-spacing:.5px}
+.controls button:hover,summary:hover {background:#c9ccc168}
+.helpbar {gap:12px;flex-wrap:wrap;margin:32px 1px 0}
+.examples {gap:9px;flex-wrap:wrap}
+.examples button,summary {background:#f9faf5;border-radius:8px;border:1px solid #afb9af;
+  display:flex;align-items:center;gap:7px;padding:9px 13px;font-size:14px;font-weight:600;
+  box-shadow:0 2px 1px #40564d12;line-height:1.35}
+.examples button:before {content:"";width:0;height:0;border-left:8px solid #42785e;border-top:5px solid transparent;border-bottom:5px solid transparent}
+.examples button:hover {background:white;border-color:#75867a}
+.examples button:active,summary:active {transform:translateY(1px)}
+summary {list-style:none;background:#eef2eb}
+summary::-webkit-details-marker {display:none}
+summary:after {content:"+";font:700 17px var(--mono);width:11px;text-align:center}
+details[open] summary:after {content:"−"}
+.howto {font-size:15px;color:#45574f;text-align:center;margin:15px auto 0}
+#guide {background:#fcfcf7;border:1px solid #bac5bb;border-radius:16px;margin-top:18px;padding:clamp(16px,3vw,29px)}
+#guide h2 {font-size:21px;letter-spacing:-.4px;margin:0 0 10px}
+#guide p {margin:7px 0 16px;font-size:15px}
+#guide p:last-child {margin-bottom:0}
+#guide code {color:#145444}
+.reference {display:grid;grid-template-columns:1fr 1fr;gap:0 24px;margin:0 0 18px}
+.reference div {padding:7px 0;border-bottom:1px solid #dfe4dc;font-size:14px}
+.reference code {margin-right:12px}
+.alphabet {display:grid;grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:7px;margin:14px 0 22px}
+.alphabet code {padding:6px 5px;text-align:center;background:#e6eee6;border-radius:5px;font-weight:600;font-size:14px}
+@media (max-width:680px){
+  main {padding:18px 10px 24px}
+  .case {border-radius:20px;padding:16px 13px}
+  header {margin-bottom:15px}
+  h1 {font-size:30px}
+  .tag,.vent {display:none}
+  .stripes {height:20px}
+  .display {padding:10px 12px 13px;border-width:4px}
+  .keyboard {padding:5px 5px 13px;gap:4px;border-radius:13px;margin:16px 0 10px}
+  .key {border-radius:9px;height:clamp(83px,19vw,108px);gap:4px}
+  .key::before {inset:3px 3px 5px}
+  .key em {right:7px;top:7px;font-size:10px}
+  .key small {font-size:clamp(10px,2.8vw,13px)}
+  .controls {gap:0}
+  .controls button {flex-direction:column;gap:5px;flex:1;font-size:12px}
+  .helpbar,.examples {justify-content:center;gap:8px}
+  .examples button,summary {font-size:13px;padding:10px 9px;gap:5px}
+  .howto {font-size:14px;padding:0 4px;max-width:430px}
+  .reference {grid-template-columns:1fr}
+  .label {font-size:11px}
+  .count,#caption,.copy {font-size:11px}
+  #program {min-height:4.65em;column-gap:.54em}
+  #result {min-height:2.8em}
+  #result.hint, #result.long {min-height:3.9em}
+  .row {gap:5px}
+}
+@media(max-width:370px){.count,.key em {display:none}.examples {gap:4px}.examples button {font-size:12px;padding:10px 7px}}
+@media(prefers-reduced-motion:reduce){.key{transition:none}}
+
+.io {display:flex;align-items:center;justify-content:space-between;font:600 13px var(--mono);gap:10px;flex-wrap:wrap;margin:15px 3px 0}
+.io span,.io button {display:inline-flex;align-items:center;gap:6px;min-height:23px}
+.io button {font:inherit;touch-action:none;user-select:none;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.io [data-lamp]::before {content:"";width:10px;height:10px;background:#a49e8c;border:1px solid #787365;border-radius:50%;box-shadow:inset 0 1px 3px #0004}
+.io .lit[data-lamp]::before {background:#04bd73;box-shadow:0 0 7px #00d380bb}
+.io #led.lit::before {background:#ff6836;box-shadow:0 0 7px #ff7648}
+.keyboard {margin-top:13px}
+#examples {margin:24px 0 12px;padding:18px 22px 16px;border:1px solid #b5c3b9;background:#f9faf5;border-radius:15px}
+.selector {display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.selector select {flex:1;min-width:170px;width:100%;font:600 16px system-ui;color:var(--ink);border:1px solid #aeb9af;padding:10px;border-radius:7px;background:#fff}
+.selector button {padding:10px 16px;font-weight:600;background:#dde6de;border-radius:7px;font-size:15px}
+.selector #play {background:#204b40;color:white}
+.selector button:hover {filter:brightness(.93)}
+#examples p {font-size:14px;line-height:1.55;margin:9px 0 0}
+#exkey {letter-spacing:.5px;font-weight:bold;color:#175344}
+#result.long {font-size:18px;line-height:1.13;max-height:7.8em}
+#result.art {font-size:20px;line-height:1.05;max-height:7.5em}
+#examples label {font-size:12px;letter-spacing:1.5px;font-weight:750;color:#415b53;display:block;margin-bottom:9px}
+#guide .reference code {margin-right:9px}
+button:disabled {opacity:.53;cursor:default}
+@media(max-width:610px){
+  .selector select {flex-basis:100%}
+  .selector button {flex:1}
+  #examples {padding:14px}
+  .io {font-size:11px;gap:4px;justify-content:space-around;margin-inline:0}
+  .io [data-lamp]::before {width:8px;height:8px}
+  .io span,.io button {gap:4px}
+  .examples button {font-size:12px}
+  .helpbar {margin-top:25px}
+  .io button {min-height:34px}
+}
+</style>
+</head>
+<body>
+<main>
+<section class="case" aria-label="Vier-Tasten-Computer">
+  <header>
+    <div class="brand">
+      <h1>LONI</h1>
+      <span class="stripes" aria-hidden="true"><i class="L"></i><i class="O"></i><i class="N"></i><i class="I"></i></span>
+      <span class="tag">Pico 2 · Simulator</span>
+    </div>
+    <div class="status" id="status"><span class="vent" aria-hidden="true"></span><span class="diode"></span><span id="state">BEREIT</span></div>
+  </header>
+  <div class="display">
+    <div class="row">
+      <span class="label">Programm</span>
+      <span class="count" id="count"></span>
+      <button id="copy" class="copy" title="Programm ohne Abstände kopieren">
+        <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="7" y="7" width="11" height="11" rx="2"/><path d="M4 13H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v1"/></svg>
+        <span>Kopieren</span>
+      </button>
+    </div>
+    <div id="program" aria-label="LONI-Code"></div>
+    <div class="output">
+      <div class="row"><span class="label" id="label">Ausgabe</span><span id="caption"></span></div>
+      <pre id="result" aria-live="polite"></pre>
+    </div>
+  </div>
+  <div class="io" aria-label="Simulierte Anschlüsse">
+    <span id="led" data-lamp>Bord-LED</span><span id="gp15" data-lamp>GP15 · 0</span>
+    <button id="gp14" data-lamp type="button" aria-pressed="false" title="Simulierten Kontakt nach Masse schließen">GP14 drücken</button>
+    <span id="irq">IRQ 0</span>
+  </div>
+  <div class="keyboard" aria-label="Mini-Tastatur">
+    <button class="key L" data-key="L" aria-keyshortcuts="L"><em>0</em><b>L</b><small>Zahlen</small></button>
+    <button class="key O" data-key="O" aria-keyshortcuts="O"><em>1</em><b>O</b><small>Befehle</small></button>
+    <button class="key N" data-key="N" aria-keyshortcuts="N"><em>2</em><b>N</b><small>a – p</small></button>
+    <button class="key I" data-key="I" aria-keyshortcuts="I"><em>3</em><b>I</b><small>q – z · Start</small></button>
+  </div>
+  <div class="controls">
+    <button id="demo"><kbd>IIL</kbd> Beispiel</button>
+    <button id="undo"><kbd>IIN</kbd> Zurück</button>
+    <button id="clear"><kbd>IIO</kbd> Leeren</button>
+    <button id="run"><kbd>III</kbd> Start</button>
+  </div>
+</section>
+<div class="helpbar">
+  <div class="examples" aria-label="Beispiele ausführen">
+    <button data-example="12">Herz</button>
+    <button data-example="1">Fibonacci</button>
+    <button data-example="13">Blinken</button>
+    <button data-example="14">IRQ-Test</button>
+  </div>
+  <details id="more"><summary aria-controls="guide">Befehle</summary></details>
+</div>
+<p class="howto">Tippe oder klicke <strong>L O N I</strong>. Drei Tasten ergeben einen Befehl. <strong>III</strong> startet dein Programm.</p>
+<section id="examples" aria-label="15 Beispiele">
+  <label for="pick">15 PROGRAMME</label>
+  <div class="selector">
+    <select id="pick"></select>
+    <button id="load">Code laden</button>
+    <button id="play">Ausführen</button>
+  </div>
+  <p>Direkt mit den vier Tasten starten &nbsp; <code id="exkey"></code></p>
+  <p id="why"></p>
+</section>
+<section id="guide" hidden>
+  <h2>Den Pico ausprobieren</h2>
+  <p>Dieser Simulator arbeitet offline. Die Leuchten über den Tasten zeigen den Zustand der Bord-LED und von GP15. Mit „GP14 drücken“ schließt du einen virtuellen Kontakt. Während einer Pause kannst du dafür auch die L-Taste nehmen. Starte den IRQ-Test und tippe fünf Sekunden lang L. IIO stoppt ein laufendes Programm.</p>
+  <div class="reference">
+    <div><code>ONIONN</code>CLS löscht die Ausgabe</div>
+    <div><code>ONIOIL</code>Pause in Zehntelsekunden</div>
+    <div><code>ONIOLL</code>Bord-LED auf 0 oder 1 setzen</div>
+    <div><code>ONIOLN</code>GP15 auf 0 oder 1 setzen</div>
+    <div><code>ONIOLO</code>GP14 lesen (Masse = 1)</div>
+    <div><code>ONIOLI</code>IRQ-Zähler lesen und nullen</div>
+  </div>
+  <p>Die Ausgänge und die Pause nehmen je eine Zahl vom Stapel. GP14 und IRQ legen je eine Zahl ab. Beim Start sind die Ausgänge aus und der Zähler steht auf null. Die Pico-Version erlaubt 512 Dreiergruppen, 128 Stapelwerte, 32 Blockebenen, 1.024 Zeichen Ausgabe und 100.000 Schritte.</p>
+  <h2>Dein erstes Programm</h2>
+  <p>Tippe <code>LLNLLIOOLONLIII</code> für 2 + 3. Mit der ersten Taste wählst du eine Gruppe, mit den nächsten beiden den Befehl. Die vier Tasten zeigen dir dabei die Auswahl. Groß- und Kleinschreibung sind egal. Die Abstände auf dem Display erscheinen automatisch.</p>
+  <p>Mit <code>IIL</code> lädst du „Hello World!“, mit <code>IILIIL</code> die Fibonacci-Schleife. Starte mit <code>III</code>. Weitere Beispiele erreichst du durch wiederholtes IIL oder über die Nummer als L-Befehl, gefolgt von IIL. Nach dem erfolgreichen Lauf beginnt die nächste Eingabe ein neues Programm. <code>IIN</code> entfernt die letzte Gruppe. Bei einem Tippfehler in einer angefangenen Gruppe vervollständigst du sie zuerst. <code>IIO</code> leert das Display.</p>
+  <h2>Zahlen und Befehle</h2>
+  <p>Bei <code>L</code> stehen die nächsten zwei Tasten für eine Zahl von 0 bis 15. Dabei gilt L = 0, O = 1, N = 2 und I = 3. So ergibt <code>LNN</code> die Zahl 4 × 2 + 2 = 10. Werte landen oben auf dem Stapel. Rechenoperationen ersetzen die beiden obersten Werte durch das Ergebnis.</p>
+  <div class="alphabet" id="numbers"></div>
+  <div class="reference" id="ops"></div>
+  <p>Bei <code>OIL</code> bestimmt die oberste Zahl die Anzahl der Wiederholungen. Bei <code>OIN</code> läuft der erste Zweig, wenn die Zahl ungleich null ist. Beide Befehle nehmen die Zahl vom Stapel. <code>OIO</code> schließt den Block.</p>
+  <h2>Buchstaben</h2>
+  <p>Ein Buchstabe wird direkt ausgegeben. Setze <code>ONI</code> davor, um ihn großzuschreiben. <code>ONINOI</code> ergibt ein großes H.</p>
+  <div class="alphabet" id="letters"></div>
+  <h2>Fibonacci ändern</h2>
+  <p>Die ersten beiden Gruppen legen 0 und 1 ab. Die dritte Gruppe <code>LNN</code> gibt zehn Durchläufe vor. Tausche sie gegen <code>LNI</code> für elf Zahlen. Mit „Kopieren“ bekommst du den Code ohne Abstände, einschließlich <code>III</code>. Du kannst vollständige LONI-Programme direkt in diese Seite einfügen.</p>
+</section>
+</main>
+<script>
+'use strict';
+// Eigenständige Browser-Version der C++-Sprachregeln. Alles läuft lokal.
+const keys = 'LONI';
+const encode = n => keys[n>>4] + keys[n>>2 & 3] + keys[n & 3];
+const decode = s => keys.indexOf(s[0])*16 + keys.indexOf(s[1])*4 + keys.indexOf(s[2]);
+const groups = s => s.match(/.{1,3}/g) || [];
+const limit = 3 * 512;
+const pins={led:false,out:false,pressed:false,edges:0};
+function* interpret(s,io) {
+  function fail(i,msg) {
+    const e = new Error('Befehl '+(i+1)+' · '+msg);
+    e.ip = i;
+    throw e;
+  }
+  if (s.length > limit) throw new Error('Programm zu lang.');
+  if (/[^LONIloni]/.test(s)) throw new Error('Nur L, O, N, I sind erlaubt.');
+  if (s.length % 3) throw new Error('Die letzte Dreiergruppe ist unvollständig.');
+  const words = groups(s.toUpperCase()), ops = words.map(decode), jump = [], blocks = [];
+  for (let i=0; i<ops.length; ++i) {
+    let op=ops[i];
+    if (ops[i-1]===27 && (op<32 || op>=58)) {
+      if(![16,17,18,19,26,28].includes(op))fail(i-1,'Nach ONI fehlt ein Buchstabe oder ein Pico-Befehl.');
+      op=ops[i]=op+64;
+    }
+    if (op===63 && i!==ops.length-1) fail(i,'III steht nur am Ende.');
+    if (op>=60 && op<63) fail(i,'Dieser Befehl gehört zum Editor.');
+    if (op===28 || op===30) {if(blocks.length>=32)fail(i,'Zu tief verschachtelt.');blocks.push(i)}
+    if (op===31) {
+      const start=blocks.pop();
+      if (ops[start]!==30) fail(i,'OII ohne passendes OIN.');
+      jump[start]=i; blocks.push(i);
+    }
+    if (op===29) {
+      const start=blocks.pop();
+      if (start===undefined) fail(i,'OIO ohne Blockanfang.');
+      jump[start]=i; jump[i]=start;
+    }
+  }
+  if (blocks.length) fail(blocks.pop(),'Am Blockende fehlt OIO.');
+  if (ops[ops.length-1]!==63) fail(ops.length,'Am Ende fehlt III.');
+  const stack=[], loops=[];
+  let out='', previousNumber=false, steps=0;
+  const put=ch=>{out+=ch;previousNumber=false};
+  for(let i=0; i<ops.length; ++i) {
+    if (++steps>100000) fail(i,'Mehr als 100000 Schritte.');
+    const op=ops[i], n=stack.length, top=stack[n-1];
+    const need = k => { if (n<k) fail(i,words[i]+' braucht '+k+(k===1?' Zahl':' Zahlen')+' auf dem Stapel.') };
+    if (op<16) stack.push(op);
+    else if (op>=32 && op<58) put(String.fromCharCode((ops[i-1]===27?65:97)+op-32));
+    else switch (op) {
+      case 16: need(1); stack.push(top); break;
+      case 17: need(2); stack[n-1]=stack[n-2]; stack[n-2]=top; break;
+      case 18: need(2); stack.push(stack[n-2]); break;
+      case 19: need(1); stack.pop(); break;
+      case 20: case 21: case 22: case 23: {
+        need(2);
+        const b=stack.pop(), a=stack.pop();
+        if (op===23 && b===0) fail(i,'Division durch null.');
+        const v=op===20?a+b:op===21?a-b:op===22?a*b:Math.trunc(a/b);
+        if (v< -2147483648 || v>2147483647) fail(i,'Ergebnis außerhalb des 32-Bit-Zahlenbereichs.');
+        stack.push(v); break;
+      }
+      case 24: need(1); out+=(previousNumber?' ':'')+top; previousNumber=true;break;
+      case 25:
+        need(1); if (top<32 || top>126) fail(i,'ASCII benötigt 32 bis 126.');
+        put(String.fromCharCode(top));break;
+      case 26: put('\n');break;
+      case 27: break;
+      case 28: case 30:
+        need(1); stack.pop();
+        if (op===28 && top<0) fail(i,'Negative Wiederholungszahl.');
+        if (top===0) i=jump[i];
+        else if (op===28) loops.push(top);
+        break;
+      case 29:
+        if (ops[jump[i]]===28) {
+          if (--loops[loops.length-1]>0) i=jump[i]; else loops.pop();
+        }
+        break;
+      case 31: i=jump[i];break;
+      case 58: put(' ');break;
+      case 59: put('!');break;
+      case 63: return out;
+      case 80: case 82:
+        need(1); if(top!==0 && top!==1)fail(i,'Hier ist 0 oder 1 nötig.');
+        if(op===80)io.led=!!stack.pop(); else io.out=!!stack.pop();
+        break;
+      case 81: stack.push(Number(io.pressed));break;
+      case 83: stack.push(io.edges);io.edges=0;break;
+      case 90: out='';previousNumber=false;break;
+      case 92:
+        need(1);stack.pop();
+        if(top<0||top>600)fail(i,'Die Dauer muss zwischen 0 und 600 liegen.');
+        if(top>0)yield {ms:top*100,out};
+        break;
+    }
+    if(stack.length>128)fail(i,'Stapel voll.');
+    if(out.length>1024)fail(i,'Ausgabe voll.');
+  }
+  return out;
+}
+
+const programs = [
+  {
+    "name": "Hello World!",
+    "code": "ONINOINOLNNINNINININNONIIONNINILONNINLIINIIII",
+    "key": "LLOIILIII",
+    "why": "ONI schreibt den nächsten Buchstaben groß. INN erzeugt das Leerzeichen."
+  },
+  {
+    "name": "Fibonacci",
+    "code": "LLLLLOLNNOILOLOONLOLNOOLOIOIII",
+    "key": "LLNIILIII",
+    "why": "Die Schleife ersetzt das Paar a, b durch b, a + b. Mit LNI statt LNN bekommt ihr elf Zahlen."
+  },
+  {
+    "name": "2 + 3",
+    "code": "LLNLLIOOLONLIII",
+    "key": "LLIIILIII",
+    "why": "Zwei Werte ablegen, addieren und das Ergebnis mit ONL anzeigen."
+  },
+  {
+    "name": "Countdown",
+    "code": "LOOOLLOILONLLLOOOOOIOONLONNONINNININILNINIIII",
+    "key": "LOLIILIII",
+    "why": "Die Startzahl dient als Zähler und als Schleifenlänge. Ersetzt LOO durch LNN für einen Start bei zehn."
+  },
+  {
+    "name": "Zweierpotenzen",
+    "code": "LLOLNLOILONLOLLOOLOIOIII",
+    "key": "LOOIILIII",
+    "why": "OLL kopiert die Zahl. OOL addiert Original und Kopie. So verdoppelt sich die Zahl nach jeder Ausgabe."
+  },
+  {
+    "name": "Quadratzahlen",
+    "code": "LLOLONOILOLLOLLOONONLOLILLOOOLOIOIII",
+    "key": "LONIILIII",
+    "why": "Zwei Kopien werden multipliziert. Nach der Ausgabe entfernt OLI das Quadrat und die ursprüngliche Zahl bleibt erhalten."
+  },
+  {
+    "name": "Summe 1 bis 10",
+    "code": "LLLLNNOLLOILOLOOLNOOLOLOLLOOOOOIOOLIONLIII",
+    "key": "LOIIILIII",
+    "why": "Zwei Stapelwerte speichern Summe und Restzähler. Die Schleife addiert 10, 9, 8 und so weiter bis 1."
+  },
+  {
+    "name": "Fakultät von 6",
+    "code": "LLOLONOLLOILOLOOLNOONOLOLLOOOOOIOOLIONLIII",
+    "key": "LNLIILIII",
+    "why": "Das Produkt startet bei eins. Jede Runde multipliziert es mit dem aktuellen Zähler. LON durch LOI ersetzen ergibt 7! = 5040."
+  },
+  {
+    "name": "Gerade oder ungerade",
+    "code": "LIOONLINNOLLLLNOOILLNOONOOOOINIOLNIONONNOLILONLLNLINOLOIINONNOLILONLLNLINOLOIOIII",
+    "key": "LNOIILIII",
+    "why": "Aus n und zweimal dem ganzzahligen Quotienten n / 2 ergibt sich der Rest. Ersetzt LIO durch LIL für 12 gerade."
+  },
+  {
+    "name": "Alphabet",
+    "code": "LONLNNOONLOOOOLLIOLLNOONOILONOLLOOOLOIOIII",
+    "key": "LNNIILIII",
+    "why": "Die erste Rechnung erzeugt den ASCII-Wert 65. ONO schreibt das Zeichen. Die Schleife erhöht den Wert 26-mal."
+  },
+  {
+    "name": "Treppe",
+    "code": "LLOLOOOILOLLOILINIOIOONNLLOOOLOIOIII",
+    "key": "LNIIILIII",
+    "why": "Die äußere Schleife zählt die Zeilen. Die innere druckt in jeder Zeile ein Ausrufezeichen mehr."
+  },
+  {
+    "name": "SOS in Morse",
+    "code": "LOLLNNOONLONOOLLLIOILONOOIOINNLLOOOOLLIOILONOOIOINNLLOOOLLLIOILONOOIOIII",
+    "key": "LILIILIII",
+    "why": "46 ist der ASCII-Code für einen Punkt, 45 für einen Strich. Drei kurze Schleifen geben die Morsezeichen aus."
+  },
+  {
+    "name": "Ein Herz für Loni",
+    "code": "LOOLOIOONINNONOONOINNINNONOONOONNLNLOILONOOIOONNONOONOONINNININNIONNLONOONOONNINNLONOILONOOIOONNINNINNLOLOILONOOIOONNINNINNINNONOONOIII",
+    "key": "LIOIILIII",
+    "why": "5 × 7 ergibt 35, den ASCII-Code für #. Schleifen zeichnen die Zeilen, die Buchstaben in der Mitte sind normaler LONI-Text."
+  },
+  {
+    "name": "Blinklicht",
+    "code": "LLIOILONIONNONINLLNIOLLOONIOLLLLOONIOLNLOLONIOILONIONNONINLLIOLILNLLLONIOLLLLLONIOLNLOLONIOILOIOIII",
+    "key": "LINIILIII",
+    "why": "Die Bord-LED und GP15 blinken dreimal. CLS wechselt die Anzeige zwischen An und Aus. Jede Pause dauert 400 ms."
+  },
+  {
+    "name": "IRQ-Zähler",
+    "code": "LOOONLILNINNILINNLNIINIINOLNIOINILNNLOOOONONIOILONIONNONINNNNNINNLNLNNNNILNINNONIOLIONLONNONINLLNNNILINNLIOOINNONIOLOONLIII",
+    "key": "LIIIILIII",
+    "why": "Fünf Sekunden lang zählen die fallenden Flanken an GP14. Im Browser währenddessen L antippen. Am Pico optional GP6 mit GP14 verbinden. Aktiv 1 bedeutet, dass der Eingang am Ende noch auf Masse liegt."
+  }
+];
+const examples=programs.map(p=>p.code.slice(0,-3));
+const exampleNames=programs.map(p=>p.name);
+const labels=['Kopie','Tauschen','2. kopieren','Entfernen','+','−','×','÷','Zahl','ASCII','Umbruch','Groß',
+              'Schleife','Ende','Wenn','Sonst'];
+const descriptions=['Obersten Wert kopieren','Oberste Werte vertauschen','Zweitobersten Wert kopieren','Obersten Wert entfernen',
+  'Addieren','Subtrahieren','Multiplizieren','Ganzzahlig teilen','Zahl ausgeben und behalten','ASCII-Zeichen ausgeben (32–126)',
+  'Neue Ausgabezeile','Nächsten Buchstaben großschreiben','Wiederholen','Blockende','Wenn ungleich null','Sonst'];
+const options={
+  '':['Zahlen','Befehle','a – p','q – z · Start'],
+  L:['0 – 3','4 – 7','8 – 11','12 – 15'],O:['Stapel','Rechnen','Ausgabe','Blöcke'],
+  N:['a – d','e – h','i – l','m – p'],I:['q – t','u – x','y z ␣ !','Steuerung']
+};
+function nameOf(n) {
+  if(n<16) return String(n);
+  if(n<32) return labels[n-16];
+  if(n<58) return String.fromCharCode(97+n-32);
+  return ['Leerraum','!','Beispiel','Leeren','Zurück','Start'][n-58];
+}
+
+const el=id=>document.getElementById(id);
+const buttons=Array.from(document.querySelectorAll('.key'));
+let src='', partial='', finished=false, errorAt=-1, title='', copyTimer;
+let selected=-1,runner=null,timer=null,stopText='',lastFall=-Infinity;
+function lamps() {
+  el('led').classList.toggle('lit',pins.led);
+  el('led').textContent='Bord-LED '+(pins.led?'an':'aus');
+  el('gp15').classList.toggle('lit',pins.out);
+  el('gp15').textContent='GP15 · '+Number(pins.out);
+  el('gp14').classList.toggle('lit',pins.pressed);
+  el('gp14').setAttribute('aria-pressed',String(pins.pressed));
+  el('irq').textContent='IRQ '+pins.edges;
+}
+function contact(down){
+  const time=performance.now();
+  if(down&&!pins.pressed && time-lastFall>=25){pins.edges++;lastFall=time}
+  pins.pressed=down;lamps();
+}
+function choose(index){
+  el('pick').value=String(index);
+  el('why').textContent=programs[index].why;
+  el('exkey').textContent=programs[index].key;
+}
+function resetPins(){pins.led=pins.out=false;pins.edges=0;lamps()}
+function cancel(){
+  clearTimeout(timer);timer=null;runner=null;stopText='';
+  resetPins();
+}
+function message(text,kind='hint',caption='') {
+  const err=kind==='err';
+  el('label').textContent=err?'Fehler':kind==='hint'?'Hinweis':'Ausgabe';
+  el('result').textContent=text;
+  el('result').className=err?'hint err':kind==='hint'?'hint':text.length>45?'long':'';
+  el('caption').textContent=caption;
+  el('status').classList.toggle('error',err);
+  el('state').textContent=err?'FEHLER':finished || (!src && !partial)?'BEREIT':'EINGABE';
+}
+function render() {
+  const view=el('program'), fragment=document.createDocumentFragment();
+  const shown=src+(finished||runner?'III':'');
+  let errorNode;
+  groups(shown).forEach((word,i)=>{
+    const node=document.createElement('span');
+    node.className=word[0];
+    node.textContent=word;
+    node.title=word+' · '+nameOf(decode(word));
+    if(i===errorAt) {node.classList.add('wrong');errorNode=node}
+    fragment.append(node);
+  });
+  if(!finished && !runner) {
+    const node=document.createElement('span');
+    node.className='pending';
+    node.textContent=partial;
+    const caret=document.createElement('i');
+    caret.className='caret';
+    node.append(caret);
+    fragment.append(node);
+  }
+  view.replaceChildren(fragment);
+  view.scrollTop = errorNode ? errorNode.getBoundingClientRect().top-view.getBoundingClientRect().top+view.scrollTop : view.scrollHeight;
+  const n=shown.length+partial.length;
+  el('count').textContent=n+(n===1?' Taste':' Tasten');
+  el('copy').disabled=!!partial || !src;
+  for(const id of ['demo','undo','run']) el(id).disabled=!!runner;
+  if(runner)el('state').textContent='LÄUFT';
+  el('result').classList.toggle('art',selected===12 && finished);
+  if(selected===12&&finished)view.scrollTop=0;
+  buttons.forEach((b,i)=>{
+    const next=partial+b.dataset.key;
+    b.querySelector('small').textContent=runner?['GP14','Stopp · O','–','Stopp · II'][i]:
+        partial==='ON' && src.endsWith('ONI') && i===2 ? 'CLS' :
+        partial==='OL' && src.endsWith('ONI') ? ['Bord-LED','GP14','GP15','IRQ'][i]:
+        partial==='OI' && src.endsWith('ONI') && i===0 ? 'Pause' :
+        partial.length===2?nameOf(decode(next)):options[partial][i];
+  });
+}
+function editing(hint) {
+  finished=false; errorAt=-1;
+  let desc='Tippe L, O, N oder I, um zu beginnen.';
+  if(src) {
+    const last=src.slice(-3), op=decode(last);
+    desc=last+' · '+(op>=16 && op<=31?descriptions[op-16]:op<16?'Lege '+op+' auf den Stapel.':'Ausgabe „'+(op===58?' ':nameOf(op))+'“');
+  }
+  if(partial) desc=partial.length===1?'Wähle die zweite Taste.':'Die nächste Taste schließt den Befehl ab.';
+  message(hint||desc,'hint',partial?(partial.length+' / 3'):'III startet');
+  render();
+}
+function advance() {
+  if(!runner)return;
+  try {
+    const next=runner.next();
+    lamps();
+    if(next.done){
+      runner=null;finished=true;
+      message(next.value||'Programm ohne Ausgabe beendet.',next.value?'result':'hint',title||'Fertig');
+    }else{
+      const frame=next.value;
+      message(frame.out, 'result',selected===14?'Jetzt L tippen · IIO stoppt':'IIO stoppt');
+      timer=setTimeout(advance,frame.ms);
+    }
+  } catch(e) {
+    cancel();errorAt=e.ip ?? -1;finished=false;
+    message(e.message,'err','IIN korrigiert');
+  }
+  render();
+}
+function run() {
+  if(partial){ editing('Vervollständige zuerst die Dreiergruppe.');return }
+  cancel();errorAt=-1;finished=false;
+  runner=interpret(src+'III',pins);advance();
+}
+function clearAll() {cancel();selected=-1;src='';partial='';title='';editing()}
+function undo() {
+  if(partial) partial='';
+  else {src=src.slice(0,-3);selected=-1;title=''}
+  editing();
+}
+function loadExample(index,immediate) {
+  cancel();choose(index);selected=index;
+  src=examples[index]; partial='';title=exampleNames[index];
+  if(immediate) run(); else editing(title+' geladen. Tippe III zum Starten.');
+}
+function demo() {
+  if(finished||(!src&&!partial)){loadExample(0,false);return}
+  if(!partial && selected>=0){loadExample((selected+1)%examples.length,false);return}
+  const n=src.length===3?decode(src):0;
+  if(!partial && n>0 && n<=examples.length)loadExample(n-1,false);
+  else editing('Leere dein Programm zuerst mit IIO.');
+}
+function keypress(ch) {
+  if(runner){
+    stopText=(stopText+ch).slice(-3);
+    if(stopText==='IIO')clearAll();
+    return;
+  }
+  if(finished) {src='';title='';finished=false;selected=-1}
+  partial+=ch;
+  if(partial.length<3){editing();return}
+  const word=partial;partial='';
+  if(word==='III')run();
+  else if(word==='IIL')demo();
+  else if(word==='IIO')clearAll();
+  else if(word==='IIN')undo();
+  else if(src.length>=limit-3) editing('Programm voll. Tippe III zum Starten.');
+  else {src+=word;selected=-1;title='';editing()}
+}
+let heldL=false;
+function captureButton(b,always) {
+  b.addEventListener('pointerdown',e=>{
+    if(!always&&!runner)return;
+    b.setPointerCapture(e.pointerId);
+    contact(true);
+    if(!always)heldL=true;
+  });
+  for(const ev of ['pointerup','pointercancel','lostpointercapture']) b.addEventListener(ev,()=>contact(false));
+}
+captureButton(el('gp14'),true);
+captureButton(buttons[0],false);
+el('gp14').onclick=e=>{if(e.detail===0){contact(true);contact(false)}};
+programs.forEach((p,i)=>{
+  const option=document.createElement('option');
+  option.textContent=String(i+1).padStart(2,'0')+' · '+p.name;
+  option.value=String(i);el('pick').append(option);
+});
+el('pick').onchange=()=>choose(Number(el('pick').value));
+el('load').onclick=()=>loadExample(Number(el('pick').value),false);
+el('play').onclick=()=>loadExample(Number(el('pick').value),true);
+for (const b of buttons)b.addEventListener('click',()=>{
+  if(heldL&&b===buttons[0]){heldL=false;return}
+  if(b===buttons[0]&&runner){contact(true);contact(false);return}
+  keypress(b.dataset.key);
+});
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey||!/^([loni])$/i.test(e.key))return;
+  e.preventDefault();
+  if(e.repeat)return;
+  const key=e.key.toUpperCase(), button=buttons[keys.indexOf(key)];
+  button.classList.add('down');if(key==='L'&&runner)contact(true);keypress(key);
+});
+document.addEventListener('keyup',e=>{
+  const button=buttons[keys.indexOf(e.key.toUpperCase())];
+  if(button)button.classList.remove('down');
+  if(e.key.toUpperCase()==='L')contact(false);
+});
+window.addEventListener('blur',()=>{buttons.forEach(b=>b.classList.remove('down'));heldL=false;contact(false)});
+document.addEventListener('paste',e=>{
+  const raw=e.clipboardData.getData('text');
+  e.preventDefault();
+  if(raw.length>limit || /[^loniLONI]/.test(raw) || raw.length%3 || !/III$/i.test(raw) ||
+    groups(raw.toUpperCase()).slice(0,-1).some(w=>w.startsWith('II'))) {
+    message('Bitte nur ein vollständiges LONI-Programm mit III am Ende einfügen.','err');return;
+  }
+  selected=-1;src=raw.toUpperCase().slice(0,-3);partial='';title='';run();
+});
+el('run').onclick=run; el('demo').onclick=demo; el('undo').onclick=undo; el('clear').onclick=clearAll;
+document.querySelectorAll('[data-example]').forEach(b=>b.onclick=()=>loadExample(Number(b.dataset.example),true));
+el('more').ontoggle=()=>{
+  el('guide').hidden=!el('more').open;
+  if(el('more').open)el('guide').scrollIntoView({block:'nearest'});
+};
+el('copy').onclick=async()=>{
+  const text=src+'III';
+  let ok=false;
+  try {await navigator.clipboard.writeText(text);ok=true}
+  catch {
+    const tx=document.createElement('textarea');
+    tx.value=text;tx.style.position='fixed';tx.style.left='-9999px';document.body.append(tx);tx.select();
+    try {ok=document.execCommand('copy')} catch {}
+    tx.remove();el('copy').focus();
+  }
+  const label=el('copy').querySelector('span');
+  label.textContent=ok?'Kopiert!':'Blockiert';
+  clearTimeout(copyTimer);copyTimer=setTimeout(()=>label.textContent='Kopieren',1800);
+};
+for(let n=0;n<60;n++){
+  const item=document.createElement('code');
+  item.textContent=encode(n);
+  if(n>=16 && n<32) {
+    const row=document.createElement('div'); row.append(item,descriptions[n-16]);el('ops').append(row);
+  } else {
+    item.textContent+=' '+(n===58?'␣':nameOf(n));
+    el(n<16?'numbers':'letters').append(item);
+  }
+}
+loadExample(12,true);
+</script>
+</body>
+</html>

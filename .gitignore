@@ -1,0 +1,6 @@
+build/
+*.exe
+*.obj
+*.elf
+*.map
+/LONI-Kroenchen-3000.zip
