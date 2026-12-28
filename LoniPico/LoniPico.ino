@@ -1,4 +1,6 @@
-// LONI Krönchen 3000 | Raspberry Pi Pico 2 (RP2350), Arduino-Pico von Earle F. Philhower
+// LONI Krönchen 3000 | Raspberry Pi Pico 2 W oder Pico 2 (RP2350), Arduino-Pico von Earle F. Philhower
+// Beim Pico 2 W hängt die Bord-LED am Funkchip. LED_BUILTIN passt sich an, wenn in der
+// Arduino IDE das Board "Raspberry Pi Pico 2W" gewählt ist.
 // Display: Waveshare 2inch LCD Module, ST7789, 240 x 320, SPI, quer eingebaut.
 // Bibliotheken: Adafruit ST7735 and ST7789 Library, Adafruit GFX Library, Adafruit BusIO.
 // Den gesamten Ordner LoniPico in der Arduino IDE öffnen.
@@ -10,6 +12,7 @@
 
 constexpr uint8_t keys[] = {6,7,8,9};   // L O N I, jeweils Taster gegen GND
 constexpr uint8_t inputPin=14, outputPin=15;
+constexpr uint8_t heartPin=13;          // Leuchtherz vorn, 330 Ohm und LED nach GND
 // Display an SPI0. VCC an 3V3(OUT), GND an GND.
 constexpr uint8_t csPin=17, clkPin=18, dinPin=19, dcPin=20, rstPin=21, blPin=22;
 constexpr uint8_t rotation=1;           // Steht das Bild auf dem Kopf: 3
@@ -41,7 +44,10 @@ void captureEdge() {
 }
 
 struct Board {
-    void led(bool on) { digitalWrite(LED_BUILTIN,on?HIGH:LOW); }
+    void led(bool on) {                  // Bord-LED und Leuchtherz gemeinsam
+        digitalWrite(LED_BUILTIN,on?HIGH:LOW);
+        digitalWrite(heartPin,on?HIGH:LOW);
+    }
     void output(bool on) { digitalWrite(outputPin,on?HIGH:LOW); }
     void off() { led(false); output(false); }
     bool pressed() const { return digitalRead(inputPin)==LOW; }
@@ -215,6 +221,7 @@ void sendStripe() {
 void setup() {
     Serial.begin(115200); // Kein Warten auf USB. Betrieb am USB-Netzteil möglich.
     pinMode(LED_BUILTIN,OUTPUT);
+    pinMode(heartPin,OUTPUT);
     pinMode(outputPin,OUTPUT);
     pinMode(blPin,OUTPUT);
     digitalWrite(blPin,LOW);

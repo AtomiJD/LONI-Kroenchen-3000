@@ -69,7 +69,7 @@ Diese Befehle bestehen aus zwei Gruppen.
 | Befehl | Wirkung | Kommt vor in |
 |---|---|---|
 | `ONI ONN` | Ausgabe löschen (CLS) | 14, 15 |
-| `ONI OLL` | Bord-LED: 1 an, 0 aus | 14 |
+| `ONI OLL` | Bord-LED und Leuchtherz: 1 an, 0 aus | 14 |
 | `ONI OLN` | Ausgang GP15: 1 an, 0 aus | 14 |
 | `ONI OLO` | GP14 lesen: 1 bei Verbindung nach GND, sonst 0 | 15 |
 | `ONI OLI` | Zähler der Klicks an GP14 holen und auf 0 setzen | 15 |
@@ -501,7 +501,7 @@ Ausgabe
 
 Kurzstart `LINIILIII`
 
-Die Bord-LED und GP15 gehen dreimal gemeinsam an und aus, jeweils für 0,4 Sekunden.
+Die Bord-LED, das Leuchtherz und GP15 gehen dreimal gemeinsam an und aus, jeweils für 0,4 Sekunden.
 Das Display zeigt dazu „An“ und „Aus“.
 
 ```text
