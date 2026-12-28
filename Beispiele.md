@@ -603,7 +603,9 @@ Sie funktionieren genauso wie die anderen Zahlen und Buchstaben.
 
 Nicht eigens gezeigt werden außerdem `OIN` ohne `OII`, negative Zahlen (zum Beispiel 2 - 3) und `OIL` mit 0, das den Block überspringt.
 
-## Was LONI selbst nicht kann
+## Was LONI auf dem Pico noch nicht kann
+
+Vieles davon gibt es schon als LONI 2 im Simulator, siehe README.md. Diese Liste beschreibt die heutige Firmware.
 
 - Größer- und Kleiner-Vergleiche. `OIN` prüft nur, ob eine Zahl nicht 0 ist.
 - Schleifen mit Abbruchbedingung oder ohne Ende. `OIL` braucht vorher eine feste Anzahl.

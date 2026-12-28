@@ -19,7 +19,7 @@ Fertige Dateien liegen im Ordner **firmware**: **LoniKroenchen3000-Pico2W.uf2** 
 - **Cursor:** ein Klick ins Programm oder die Pfeiltasten. Getippte Wörter landen dort, IIN löscht davor.
 - **IIO** stoppt im Simulator, ohne das Programm zu leeren. Erst ein zweites IIO leert. Die heutige Firmware leert sofort.
 
-Geprüft wird der Sprachkern mit `node Tests/simulator.mjs`. Die Testfälle in **Tests/sprache.txt** gelten später auch für die Firmware.
+Geprüft wird der Sprachkern mit `node Tests/simulator.mjs`, die Bedienung mit `node Tests/oberflaeche.mjs` (braucht Chrome). Die Testfälle in **Tests/sprache.txt** gelten später auch für die Firmware.
 
 ## 1. Teile und Verdrahtung
 

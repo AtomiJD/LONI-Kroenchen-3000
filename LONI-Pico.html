@@ -1322,7 +1322,7 @@ function startSource() {
   const code=parsed.code.endsWith('III')?parsed.code.slice(0,-3):parsed.code;
   put(code,nameBox.value.trim()||'aktuell');lineOf=parsed.lines;
   note(parsed.code.length/3+' Wörter');
-  el('starten').blur();document.querySelector('.case').scrollIntoView({block:'start'});
+  document.activeElement.blur();document.querySelector('.case').scrollIntoView({block:'start'});
   run();
 }
 function saveSource() {
