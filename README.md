@@ -1,5 +1,7 @@
 # LONI Krönchen 3000 auf dem Raspberry Pi Pico 2 W
 
+> **In English:** LONI is a stack language written with only four keys: L, O, N and I. The Krönchen 3000 ("little crown") is the small Raspberry Pi Pico 2 computer for it, with a 2 inch display and games like Pong and Space Invaders, both written in LONI. Read [the story on my blog](https://www.atomijd.onl/blog-post-26.html) or [try it in your browser](https://www.atomijd.onl/loni2.html). The documentation is in German. Note: the LONI 2 firmware is tested on a PC only and has not run on a real Pico yet.
+
 Ein kleiner Rechner für vier Tasten, mit eigenem Display und 17 Programmen, darunter Pong und Space Invaders.
 Zum Ausprobieren am PC einfach **LONI-Pico.html** im Browser öffnen.
 Der Simulator arbeitet lokal. Er verändert keine Pins eines angeschlossenen Boards.
@@ -218,3 +220,7 @@ sh Tests/pruefen.sh ORDNER
 - [Arduino-Pico installieren und erstmals hochladen](https://arduino-pico.readthedocs.io/en/stable/install.html), [GPIO](https://arduino-pico.readthedocs.io/en/latest/digital.html)
 - [Arduino Interrupts](https://docs.arduino.cc/language-reference/funktionen/external-interrupts/attachInterrupt/) und [Taster mit internem Pull-up](https://docs.arduino.cc/tutorials/generic/digital-input-pullup)
 - [Waveshare 2inch LCD Module](https://www.waveshare.com/2inch-lcd-module.htm)
+
+## Lizenz
+
+MIT, siehe [LICENSE](LICENSE). Die Lizenzen der fremden Teile stehen in [Lizenzen](Lizenzen/README.md).
