@@ -240,6 +240,7 @@ button:disabled {opacity:.53;cursor:default}
 <div class="helpbar">
   <div class="examples" aria-label="Beispiele ausführen">
     <button data-example="15">Pong</button>
+    <button data-example="16">Invaders</button>
     <button data-example="12">Herz</button>
     <button data-example="1">Fibonacci</button>
     <button data-example="13">Blinken</button>
@@ -249,7 +250,7 @@ button:disabled {opacity:.53;cursor:default}
 </div>
 <p class="howto">Tippe oder klicke <strong>L O N I</strong>. Drei Tasten ergeben einen Befehl. <strong>III</strong> startet dein Programm.</p>
 <section id="examples" aria-label="Beispiele">
-  <label for="pick">16 PROGRAMME</label>
+  <label for="pick">17 PROGRAMME</label>
   <div class="selector">
     <select id="pick"></select>
     <button id="load">Laden</button>
@@ -569,6 +570,315 @@ INN NON NOL ION NNL NIO NIO ILI INI   gewinnt!
 ONI ONI NLO           Bild zeigen
 III                   Ende
 </script>
+<script id="invaders" type="text/plain">
+; SPACE INVADERS in LONI 2
+; L und O fahren, I schießt und startet. L und O zusammen eine Sekunde halten beendet.
+;
+; Variablen
+;    0 Schiff x         1 Schuss x        2 Schuss y, 0 = kein Schuss
+;    3 Block x          4 Block y         5 Block Richtung, 4 oder -4
+;    6 Gegner übrig     7 Punkte          8 Leben          9 Level
+;   10 Bilder bis zum nächsten Schritt   11 Beinstellung 0 oder 1
+;   12, 13, 14 Hilfswerte                15 Block hat den Rand erreicht
+; Feld
+;   0 bis 54 Gegner, 1 = lebt    60 bis 65 drei Bomben, je x und y    511 Rekord
+
+; ---- Muster, zwei Zahlen pro Zeile
+ONI ONI NIL LLL       Muster 0: Tintenfisch
+LLO LNL               ...##...
+LLI LIL               ..####..
+LOI LIN               .######.
+LIO LNI               ##.##.##
+LII LII               ########
+LLN LOL               ..#..#..
+LOO LNN               .#.##.#.
+LNN LOO               #.#..#.#
+ONI ONI NIL LLO       Muster 1: Tintenfisch, zweite Beinstellung
+LLO LNL               ...##...
+LLI LIL               ..####..
+LOI LIN               .######.
+LIO LNI               ##.##.##
+LII LII               ########
+LOO LNN               .#.##.#.
+LNL LLO               #......#
+LOL LLN               .#....#.
+ONI ONI NIL LLN       Muster 2: Krabbe
+LLN LOL               ..#..#..
+LNN LOO               #.#..#.#
+LNI LIO               #.####.#
+LIO LNI               ##.##.##
+LII LII               ########
+LOI LIN               .######.
+LLN LOL               ..#..#..
+LOL LLN               .#....#.
+ONI ONI NIL LLI       Muster 3: Krabbe, zweite Beinstellung
+LLN LOL               ..#..#..
+LLN LOL               ..#..#..
+LOI LIN               .######.
+LIO LNI               ##.##.##
+LII LII               ########
+LNI LIO               #.####.#
+LNN LOO               #.#..#.#
+LOL LLN               .#....#.
+ONI ONI NIL LOL       Muster 4: Krake
+LLI LIL               ..####..
+LOI LIN               .######.
+LII LII               ########
+LNO LNO               #..##..#
+LII LII               ########
+LON LON               .##..##.
+LOO LNN               .#.##.#.
+LNL LLO               #......#
+ONI ONI NIL LOO       Muster 5: Krake, zweite Beinstellung
+LLI LIL               ..####..
+LOI LIN               .######.
+LII LII               ########
+LNO LNO               #..##..#
+LII LII               ########
+LON LON               .##..##.
+LIO LNI               ##.##.##
+LOL LLN               .#....#.
+ONI ONI NIL LON       Muster 6: Schiff
+LLO LNL               ...##...
+LLO LNL               ...##...
+LOI LIN               .######.
+LII LII               ########
+LII LII               ########
+LII LII               ########
+LII LII               ########
+LIN LOI               ###..###
+ONI ONI NIL LOI       Muster 7: Explosion
+LNO LNO               #..##..#
+LOO LNN               .#.##.#.
+LLN LOL               ..#..#..
+LIL LLI               ##....##
+LLN LOL               ..#..#..
+LOO LNN               .#.##.#.
+LNO LNO               #..##..#
+LLL LLL               ........
+
+; ---- Unterprogramm n: neue Welle
+ONI INN NIO           Anfang n
+LLL ONI ONL LIL         Zähler = 0
+LNI LOO OON OIL         55-mal
+LLO ONI LIL ONI ONI NLL                         Gegner lebt
+ONI LIL LLO OOL ONI ONL LIL                     Zähler + 1
+OIO                     Ende
+LLL ONI ONO LLL LON LLO ONI ONI NLL LLL LNO LOI OON ONI ONI NLL LLL LIO LOO OON ONI ONI NLL                     keine Bomben
+LNI LLN OON ONI ONL LLI                       Block x
+ONI LNO LON ONI OOI LNL OON LIL LLN OON OOL ONI ONL LOL             Block y, je Level etwas tiefer
+LOL ONI ONL LOO         nach rechts
+LNI LOO OON ONI ONL LON                       55 Gegner
+LLL ONI ONL LLN         kein Schuss
+LII LLN OON ONI ONL LNN                       eine Sekunde bis zum ersten Schritt
+LLL ONI ONL LII         nicht am Rand
+OIO                   Ende n
+
+; ---- Unterprogramm m: Block bewegen
+ONI INN NIL           Anfang m
+ONI LNN LLO OOO ONI ONL LNN                   ein Bild weniger warten
+ONI LNN LLO ONI OOO OIN                       Zeit für einen Schritt?
+ONI LON ONI LNO LLI OOL OOI LLO OOL ONI ONL LNN                       je weniger Gegner, desto schneller
+LLO ONI LNI OOO ONI ONL LNI                     Beine wechseln
+ONI LII OIN               am Rand?
+ONI LOL LNN OOL ONI ONL LOL                       eine Stufe tiefer
+LLL ONI LOO OOO ONI ONL LOO                       umdrehen
+LLL ONI ONL LII             Rand erledigt
+OII                       sonst
+ONI LLI ONI LOO OOL ONI ONL LLI                   seitwärts
+OIO                       Ende
+OIO                     Ende
+OIO                   Ende m
+
+; ---- Unterprogramm z: Gegner zeichnen, dabei Rand und Boden prüfen
+ONI INN INO           Anfang z
+LLL ONI ONL LIL         Zeile = 0
+LOO OIL                 5 Zeilen
+ONI LIL LLO OOL LLN OOI LOL OOL ONI ONI NOO                           Farbe nach Art: Rot, Mint, Himmelblau
+LLL ONI ONL LIO           Spalte = 0
+LNI OIL                   11 Spalten
+ONI LIL LNI OON ONI LIO OOL ONI ONI NOI OIN                             lebt er noch?
+ONI LIO LNI LLN OON OON ONI LLI OOL ONI ONL LIN                           x
+ONI LIL LLO OOL LLN OOI LLN OON ONI LNI OOL                               Muster nach Art und Beinstellung
+ONI LIN ONI LIL LNO LLN OON OON ONI LOL OOL ONI ONI ILN                   zeichnen
+ONI LOO LLL ONI OOO OIN                             Block läuft nach links?
+ONI LIN LOL ONI OOO             linker Rand?
+OII                           sonst
+ONI ONO LLN LNO LNO ONI LIN ONI OOO                   rechter Rand?
+OIO OIN                       wenn ja
+LLO ONI ONL LII                 merken
+OIO                           Ende
+ONI ONO LLO LNO LNL ONI LIL LNO LLN OON OON ONI LOL OOL ONI OOO OIN                             unten angekommen?
+LLL ONI ONL LNL                 dann ist das Spiel aus
+OIO                           Ende
+OIO                         Ende
+ONI LIO LLO OOL ONI ONL LIO                       nächste Spalte
+OIO                       Ende
+ONI LIL LLO OOL ONI ONL LIL                     nächste Zeile
+OIO                     Ende
+OIO                   Ende z
+
+; ---- Unterprogramm s: Schiff bewegen, zeichnen und schießen
+ONI INN ILN           Anfang s
+ONI LLL LLO ONI ONI ILI LLL ONI ONI ILI OOO LOL OON OOL             x + (O - L) * 4                [x]
+OLL LLL ONI OOO OIN     links raus?
+OLI LLL                   dann 0
+OIO                     Ende
+ONI ONO LLI LLL LOL OLN ONI OOO OIN           rechts raus?
+OLI ONI ONO LLI LLL LOL                         dann 304
+OIO                     Ende
+ONI ONL LLL             speichern
+LNO ONI ONI NOO         Farbe Grün
+LON ONI LLL ONI ONO LLN LLO LON ONI ONI ILN                         Schiff zeichnen
+ONI LLN LLL ONI OOL LLI ONI ONI ILI OON OIN                         kein Schuss unterwegs und I gehalten?
+ONI LLL LOI OOL ONI ONL LLO                     Schuss aus der Schiffsmitte
+ONI ONO LLN LLO LOL ONI ONL LLN                 knapp über dem Schiff
+ONI ONO LNO LLL LLL LLO ONI ONI NIO             Ton
+OIO                     Ende
+OIO                   Ende s
+
+; ---- Unterprogramm t: Schuss bewegen und Treffer prüfen
+ONI INN ILI           Anfang t
+ONI LLN OIN             Schuss unterwegs?
+ONI LLN LNL OOO ONI ONL LLN                     8 Pixel hoch
+LLO ONI ONI NOO ONI LLO ONI LLN LLN LNL ONI ONI ILO                   weiß zeichnen
+ONI LLN LNO LLN OON ONI OOO OIN                 oben raus?
+LLL ONI ONL LLN             Schuss weg
+OIO                       Ende
+ONI LLN ONI LOL OOO ONI ONL LIL                 Höhe im Block
+ONI LLO ONI LLI OOO ONI ONL LIO                 Breite im Block
+ONI LLN                   Schuss noch da?
+LLL ONI LIL LLO OOL ONI OOO OON                 und nicht über dem Block
+ONI LIL LII LON OON ONI OOO OON                 und nicht darunter
+LLL ONI LIO LLO OOL ONI OOO OON                 und nicht links davon
+ONI LIO ONI ONO LLN LOL LLN ONI OOO OON         und nicht rechts davon
+ONI LIO LNI LLN OON ONI OOI LNL LLN OON ONI OOO OON                   und nicht in der Lücke zwischen Spalten
+ONI LIL LNO LLN OON ONI OOI LNL LLN OON ONI OOO OON                   und nicht zwischen Zeilen
+OIN                       alles erfüllt?
+ONI LIL LNO LLN OON OOI ONI ONL LIL               Zeile
+ONI LIO LNI LLN OON OOI ONI ONL LIO               Spalte
+ONI LIL LNI OON ONI LIO OOL ONI ONL LIN           Feldplatz
+ONI LIN ONI ONI NOI OIN                           lebt der Gegner dort?
+LLL ONI LIN ONI ONI NLL                             getroffen
+LLL ONI ONL LLN               Schuss weg
+ONI LON LLO OOO ONI ONL LON                         ein Gegner weniger
+ONI LOI LNN LOO OON ONI LIL LNN OON OOO OOL ONI ONL LOI                   50 Punkte oben bis 10 unten
+LLI ONI ONI NOO               Farbe Gold
+LOI ONI LIO LNI LLN OON OON ONI LLI OOL ONI LIL LNO LLN OON OON ONI LOL OOL ONI ONI ILN                               Explosion
+ONI ONO LLN LLL LLL LLO ONI ONI NIO                 Ton
+OIO                         Ende
+OIO                       Ende
+OIO                     Ende
+OIO                   Ende t
+
+; ---- Unterprogramm w: neue Bombe vom untersten Gegner einer zufälligen Spalte
+ONI INN ION           Anfang w
+LNI ONI OON LNI LOL OON OOL                   unterste Zeile der Spalte         [platz]
+LOO OIL                 höchstens 5 Zeilen hoch
+OLL ONI ONI NOI OIN       lebt dort einer?
+OLL LNI ONI OOI LNI LLN OON OON ONI LLI OOL LOI OOL ONI LIO ONI ONI NLL                       Bombe x
+LNI OOI LNO LLN OON OON ONI LOL OOL LNL LLN OON OOL ONI ONL LIN         Bombe y
+ONI OIO                     fertig
+OIO                       Ende
+LNI OOO                   eine Zeile höher
+OIO                     Ende
+OLI                     Platz wegwerfen
+OIO                   Ende w
+
+; ---- Unterprogramm e: Schiff getroffen
+ONI INN NOL           Anfang e
+ONI LNL LLO OOO ONI ONL LNL                   ein Leben weniger
+LOL ONI ONI NOO LOI ONI LLL ONI ONO LLN LLO LON ONI ONI ILN         rote Explosion
+LNN LNL OON LOO ONI ONI NIO                   Ton
+ONI ONI NLO LNN ONI OIL                       zeigen und eine Sekunde warten
+LLL ONI ONO LLL LON LLO ONI ONI NLL LLL LNO LOI OON ONI ONI NLL LLL LIO LOO OON ONI ONI NLL                     alle Bomben weg
+OIO                   Ende e
+
+; ---- Unterprogramm b: Bomben
+ONI INN NLO           Anfang b
+LLL ONI ONL LIL         Nummer = 0
+LLI OIL                 3 Bomben
+LII LOL OON ONI LIL LLN OON OOL ONI ONL LIO                           Feldplatz für x, y liegt dahinter
+ONI LIO LLO OOL ONI ONI NOI ONI ONL LIN         y
+ONI LIN OIN               unterwegs?
+ONI LIN LOL OOL ONI ONL LIN                       4 Pixel tiefer
+LIN ONI ONI NOO ONI LIO ONI ONI NOI ONI LIN LLN LNL ONI ONI ILO         gelb zeichnen
+ONI ONO LLN LLI LLN ONI LIN ONI OOO OIN           unten raus?
+LLL ONI ONL LIN               weg
+OIO                         Ende
+ONI ONO LLN LLL LOI ONI LIN ONI OOO               auf Höhe des Schiffs?
+ONI LLL ONI LIO ONI ONI NOI LLN OOL ONI OOO OON                         und nicht links davon
+ONI LIO ONI ONI NOI ONI LLL LNL LLN OON OOL ONI OOO OON OIN             und nicht rechts davon?
+LLL ONI ONL LIN               Bombe weg
+ONI INI NOL                   Schiff getroffen
+OIO                         Ende
+OII                       sonst
+LNN LNL OON ONI LNO LLO OOL OOI ONI OON LLL ONI OOL OIN                 manchmal, mit dem Level öfter
+ONI INI ION                   neue Bombe
+OIO                         Ende
+OIO                       Ende
+ONI LIN ONI LIO LLO OOL ONI ONI NLL             y speichern
+ONI LIL LLO OOL ONI ONL LIL                     nächste Bombe
+OIO                     Ende
+OIO                   Ende b
+
+; ---- Unterprogramm p: Punkte, Level, Leben
+ONI INN NII           Anfang p
+LLO ONI ONI NOO LLN ONI ONI INO               Weiß, Zoom 2
+LOL LLL ONI ONI NON ONI NII IOL NIO NNN ILI NOL INN ONI LOI ONL OLI                       Punkte
+ONI ONO LLO LOL LNL LLL ONI ONI NON ONI NNI NOL IOO NOL NNI INN ONI LNO ONL OLI           Level
+LNO ONI ONI NOO LON ONI ONO LLN LNL LLL LLL ONI ONI ILN             kleines Schiff
+LLO ONI ONI NOO ONI ONO LLI LLL LLN LLL ONI ONI NON ONI LNL ONL OLI                       Leben
+OIO                   Ende p
+
+; ==== Hauptprogramm
+ONI OIN               immer wieder
+; Titelbild
+ONI ONI NNI             Bild löschen
+LLN ONI ONI NOO LOL ONI ONI INO LIN LNL OON LNN LLN OON ONI ONI NON ONI NNI ONI NIN ONI NIO ONI NNL             LONI
+LLI ONI ONI INO LNI LNL OON LII LOL OON ONI ONI NON ONI NNL NIO IOO NLL NLI NOL ILO ILN                         Invaders
+LLN ONI ONI INO         Zoom 2
+LOL ONI ONI NOO LLL LNN LNN OON LNN LNN OON ONI ONI ILN             Tintenfisch
+LOO ONI ONI NOO LLN ONI ONO LLO LOO LLN LNN LNN OON ONI ONI ILN     Krabbe
+LON ONI ONI NOO LOL ONI ONO LLN LLL LOL LNN LNN OON ONI ONI ILN     Krake
+LLI ONI ONI NOO LNN LNN OON LIL LNI OON ONI ONI NON ONI ILO NOL NNN NIN ILO NLI INN ONI ONO LOO LLO LLO ONI ONI NOI ONL OLI           Rekord
+LLO ONI ONI NOO ONI ONO LLO LLL LON ONI ONO LLO LOI LLN ONI ONI NON ONI NNL INN ILN ILI NLL ILO ILI NOL ILI     I startet
+LNN LNN OON LIN LIN OON ONI ONI NON ONI NNI INN ONI NIN INN NOO NLL NOI ILO NOL NIO       L O fahren
+LLI ONI ONI NOL OLI     alten Tastendruck vergessen
+ONI OIN                 warten
+ONI ONI NLO               Bild zeigen
+LLI ONI ONI NOL ONI OII                         I gedrückt? dann raus
+OIO                     Ende
+LLI ONI ONL LNL         3 Leben
+LLO ONI ONL LNO         Level 1
+LLL ONI ONL LOI         0 Punkte
+ONI ONO LLO LOO LLN ONI ONL LLL               Schiff in die Mitte
+ONI INI NIO             neue Welle
+
+ONI OIN                 das Spiel
+ONI ONI NNI               Bild löschen
+ONI INI NII               Punkte
+ONI INI NIL               Block bewegen
+ONI INI ILN               Schiff
+ONI INI ILI               Schuss
+ONI INI INO               Gegner
+ONI INI NLO               Bomben
+ONI ONI NLO               Bild zeigen
+ONI LON LLL ONI OOL OIN                         alle Gegner weg?
+ONI LNO LLO OOL ONI ONL LNO                       nächster Level
+ONI INI NIO                 neue Welle
+OIO                       Ende
+ONI LNL LLO ONI OOO ONI OII                     keine Leben mehr? dann raus
+OIO                     Ende des Spiels
+
+ONI ONO LOO LLO LLO ONI ONI NOI ONI LOI ONI OOO OIN                 neuer Rekord?
+ONI LOI ONI ONO LOO LLO LLO ONI ONI NLL         speichern
+OIO                     Ende
+LLI ONI ONI NOO LLI ONI ONI INO LIO LOL OON LNN LNN OON ONI ONI NON ONI ILN NII NNL NOL NNI INN IOO NIN ILO NLO NOL NNL               Spiel vorbei
+ONI ONI NLO LNN LLN OON ONI OIL               zwei Sekunden zeigen
+OIO                   zurück zum Titelbild
+III                   Ende
+</script>
 <script id="kern">
 'use strict';
 // LONI 2, der Sprachkern. Eigenständig und ohne Browser lauffähig, damit Tests/simulator.mjs ihn prüfen kann.
@@ -806,7 +1116,7 @@ function* interpret(s,io) {
       case 'r': { const h=pop(), w=pop(), y=pop(), x=pop(); pic.on=true; pic.rect(x,y,w,h); break; }
       case 'g': { const y=pop(), x=pop(); pic.on=true; pic.at(x,y); lastNumber=false; break; }
       case 'z': pic.zoom=range(pop(),1,4,'Der Zoom'); break;
-      case 'b': pic.on=true; steps=0; yield {frame:true,out}; break;
+      case 'b': { const used=steps; pic.on=true; steps=0; yield {frame:true,out,steps:used}; break; }
       case 'm': {
         const rows=[]; for (let r=0; r<8; ++r) rows.push(c.arg[1+2*r]*16+c.arg[2+2*r]);
         shapes[c.arg[0]]=rows; break;
@@ -939,6 +1249,8 @@ const programs = [
 ];
 programs.push({name:'Pong',code:parseSource(el('pong').textContent).code,source:el('pong').textContent.trim()+'\n',key:'LIIIILIILIII',
   why:'Das erste Spiel in LONI 2. L und O bewegen den linken Schläger, zu zweit N und I den rechten. Wer mit der Kante trifft, spielt steile Bälle. Der Quelltext zeigt jeden Schritt mit Erklärung.'});
+programs.push({name:'Space Invaders',code:parseSource(el('invaders').textContent).code,source:el('invaders').textContent.trim()+'\n',key:'LIIIILIILIILIII',
+  why:'L und O fahren, I schießt. Je weniger Gegner übrig sind, desto schneller werden sie. Obere Reihen bringen mehr Punkte, der Rekord bleibt gespeichert.'});
 const examples=programs.map(p=>p.code.slice(0,-3));
 const exampleNames=programs.map(p=>p.name);
 const labels=['Kopie','Tauschen','2. kopieren','Entfernen','+','−','×','÷','Zahl','ASCII','Umbruch','Groß / mehr',
@@ -1249,6 +1561,7 @@ document.addEventListener('keyup',e=>{
   if(i>=0)release(i);
 });
 window.addEventListener('blur',releaseAll);
+window.addEventListener('pagehide',()=>{const name=runName;keepField();runName=name});
 el('program').onclick=e=>{
   const at=e.target.dataset.at;
   if(at===undefined||runner||partial)return;

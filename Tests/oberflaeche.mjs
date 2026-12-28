@@ -53,6 +53,15 @@ await cmd('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',wind
 await sleep(200);await type('L');await sleep(1200);{const y1=await ev("pins.picture.px.indexOf(2,24*320)/320|0");await down('L');await sleep(400);await up('L');const y2=await ev("pins.picture.px.indexOf(2,24*320)/320|0");
 ok(y2<y1-20&&await ev("area.value===programs[15].source"),'Strg + Enter startet und die Tasten steuern das Spiel',[y1,y2]);}
 await ev('stop()');
+// Space Invaders: starten, fahren, schießen, Bildtakt halten
+await ev("document.querySelector('[data-example=\"16\"]').click()");await sleep(300);await type('I');await sleep(300);
+{const ship="pins.picture.px.indexOf(9,222*320)%320";const x1=await ev(ship);await down('O');await down('I');await sleep(500);const shot1=await ev("pins.picture.px.includes(1,20*320)");await up('O');await up('I');const x2=await ev(ship);
+ok(x2>x1+30,'Invaders: O fährt nach rechts',[x1,x2]);ok(shot1,'Invaders: I schießt');
+await ev("window.n1=0;{const p=paint;paint=()=>{n1++;p()}}");await sleep(2000);const n=await ev('n1');ok(n>=55&&n<=63,'Invaders: 30 Bilder pro Sekunde',n);
+await shot('invaders');await ev('stop()');}
+// Ein Dauerläufer behält sein Feld auch, wenn die Seite mitten im Lauf geschlossen wird
+await ev("put(parseSource('LOI ONI ONO LOO LLO LLO ONI ONI NLL ONI OIN ONI ONI NLO OIO III').code.slice(0,-3),'Dauer');run()");await sleep(200);
+await cmd('Page.reload');await sleep(700);ok(await ev("(store.get('felder',{}).Dauer||[])[15]")===7,'Rekord bleibt beim Schließen mitten im Spiel');
 await cmd('Emulation.setDeviceMetricsOverride',{width:1000,height:2300,deviceScaleFactor:1,mobile:false});await ev("window.scrollTo(0,0);el('more').open=true;loadExample(15,true)");await sleep(400);await shot('seite');
 await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});await ev('window.scrollTo(0,0)');await sleep(200);await shot('handy');ok(await ev('document.documentElement.scrollWidth<=390'),'Handybreite passt',await ev('document.documentElement.scrollWidth'));
 ok(!errs.length,'keine JavaScript-Fehler',errs);console.log(bad,'Fehler');clearTimeout(kill);ch.kill();process.exit(bad?1:0);

@@ -1,6 +1,6 @@
 # Plan: LONI 2
 
-Stand 28.12.2026. Alle Entscheidungen sind getroffen. Fertig sind der Hauptordner mit Git (E8), der Sprachkern im Browser-Simulator und Pong in LONI. Die Firmware kennt die neuen Befehle noch nicht.
+Stand 28.12.2026. Alle Entscheidungen sind getroffen. Fertig sind der Hauptordner mit Git (E8), der Sprachkern im Browser-Simulator sowie Pong und Space Invaders in LONI. Die Firmware kennt die neuen Befehle noch nicht.
 
 **Ziel:** LONI wird eine vollständige kleine Programmiersprache. Programme lassen sich auf dem Pico speichern und laden.
 Das erste Spiel in LONI ist Pong. Space Invaders ist der Maßstab für das Sprachdesign.
@@ -169,7 +169,7 @@ Das Bearbeiten ist wichtiger, als es klingt: Heute kann man nur am Ende anfügen
 
 ### 4.3 Übertragung per USB
 
-Pong ist 706 Wörter lang, also 2.118 Tastendrücke. Die erste Schätzung von 200 bis 300 Wörtern war viel zu niedrig. Invaders wird eher länger, daher sind Quelltext am PC und Übertragung per USB nicht Beiwerk, sondern der Hauptweg. Ob 2.048 Wörter reichen, zeigt Invaders im Simulator, bevor die Firmware festgelegt wird.
+Pong ist 706 Wörter lang, also 2.118 Tastendrücke. Die erste Schätzung von 200 bis 300 Wörtern war viel zu niedrig. Invaders hat 1.471 Wörter. Daher sind Quelltext am PC und Übertragung per USB nicht Beiwerk, sondern der Hauptweg. Die Grenze von 2.048 Wörtern reicht dafür, viel Luft bleibt aber nicht.
 
 - Zeilen mit `:` am Anfang sind Befehle an den Pico: `:list`, `:put`, `:get`, `:run`, `:stop`, `:del`.
 - Einzelne Buchstaben funktionieren über USB weiter wie heute.
@@ -229,7 +229,9 @@ Jeder Schritt endet mit etwas, das du auf dem Gerät ausprobieren kannst.
 - Gemeinsame Testprogramme mit erwarteter Ausgabe laufen gegen beide Interpreter, damit sie nicht auseinanderlaufen.
 - README, Beispiele.md und Spickzettel ergänzen.
 
-### Schritt 6: Space Invaders in LONI
+### Schritt 6: Space Invaders in LONI (im Simulator fertig)
+
+Ergebnis: Die Sprache reicht ohne weitere Befehle. Alle 16 Variablen sind belegt. Ein Bild braucht höchstens rund 4.100 Schritte, bei 30 Bildern pro Sekunde also etwa 125.000 Schritte pro Sekunde. Das ist die Vorgabe für die Firmware. Deckungen für das Schiff gibt es noch nicht.
 
 1. Schiff und Schuss
 2. Gegnerblock mit Bewegung
@@ -245,7 +247,7 @@ Ton, Hangman (eine Wortliste bräuchte einen Befehl für Text im Programm), weit
 | Risiko | Vorsorge |
 |---|---|
 | Invaders wird zu langsam | Messung schon in Schritt 3, Reserven in Abschnitt 3 |
-| Programme werden mit drei Tasten pro Wort sehr lang (Pong: 706 Wörter) | Quelltext am PC, Übertragung per USB, Unterprogramme, Cursor im Editor |
+| Programme werden mit drei Tasten pro Wort sehr lang (Pong: 706, Invaders: 1.471 Wörter) | Quelltext am PC, Übertragung per USB, Unterprogramme, Cursor im Editor |
 | Zwei Interpreter verhalten sich verschieden | gemeinsame Testprogramme |
 | Neue Befehle ändern alte Programme | die 15 Beispiele laufen bei jedem Schritt als Test mit |
 | L + O ist unbequem oder wird aus Versehen gehalten | in Schritt 2 am Gerät ausprobieren, vor dem Pong-Bau |

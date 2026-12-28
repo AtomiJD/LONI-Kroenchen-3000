@@ -76,4 +76,38 @@ const b=play('ohne-spieler',{players:1,seed:3,frames:20000,player:()=>[0,0,0,0]}
 check(b.done,'Pong ohne Gegenwehr endet',JSON.stringify(b)); console.log('Pong, niemand spielt links: Ende nach',b.f,'Bildern');
 const d=play('zu-zweit',{players:2,seed:5,frames:900,shots:[300],player:(b,l,r)=>[...chase(b,l),...chase(b,r)]});
 check(d.f>300,'Pong zu zweit läuft',JSON.stringify(d));
+// Space Invaders mit einem Spieler, der zielt und Bomben ausweicht. Er liest nur Bild und Feld.
+const inv=read('Spiele/Invaders.loni'), invCode=L.parseSource(inv).code;
+check(block('invaders').trim()===inv.trim(),'Invaders im Simulator ist gleich Spiele/Invaders.loni');
+console.log('Invaders:',invCode.length/3,'Wörter');
+function invade(name,{seed,frames,plays,shots=[]}){
+  const io=board(seed), out=process.argv[2], F=io.field; let first=true, held=[0,0,0,0], alive=0, waves=0, most=0, deaths=0, over=0, f=0;
+  io.held=n=>held[n]; io.tapped=n=>first&&f>2&&n===3&&!(first=false);
+  const g=L.interpret(invCode,io);
+  for(;f<frames&&!over;f++){
+    const r=g.next(); if(r.done)throw new Error('Invaders darf nicht enden');
+    if(r.value.ms===1000)deaths++; if(r.value.ms===2000)over=f;
+    if(r.value.steps>most)most=r.value.steps;
+    if(out&&(shots.includes(f)||over))fs.writeFileSync(path.join(out,`${name}-${over?'ende':f}.png`),png(io.picture));
+    let n=0;for(let i=0;i<55;i++)n+=F[i]; if(n===55&&alive<55)waves++; alive=n;
+    if(!plays||first)continue;
+    const px=io.picture.px; let ship=-1;for(let x=0;x<320&&ship<0;x++)if(px[222*320+x]===9)ship=x;
+    if(ship<0)continue;
+    const bomb=[60,62,64].map(i=>[F[i],F[i+1]]).filter(([x,y])=>y>130&&x>ship-10&&x<ship+24).sort((a,b)=>b[1]-a[1])[0];
+    let goal=0,best=999;                                   // nächster Gegner von unten
+    for(let y=205;y>16&&best===999;y--)for(let x=0;x<320;x++){const c=px[y*320+x];if((c===4||c===5||c===6)&&Math.abs(x-ship-8)<Math.abs(best)){best=x-ship-8}}
+    goal=best===999?0:best;
+    if(bomb)goal=bomb[0]+1>ship+8?(ship<8?30:-30):(ship>290?-30:30);
+    held=[Number(goal<-3),Number(goal>3),0,1];
+  }
+  return {f,over,waves,deaths,most,rekord:F[511],alive};
+}
+{
+  const idle=invade('invaders-ohne',{seed:2,frames:9000,plays:false,shots:[1]});
+  check(idle.over>0,'Invaders ohne Gegenwehr endet',JSON.stringify(idle));
+  const good=[1,2,3].map(seed=>invade('invaders-'+seed,{seed,frames:9000,plays:true,shots:[200,700]}));
+  check(good.some(g=>g.waves>=2),'Invaders: eine Welle ist zu schaffen',JSON.stringify(good));
+  check(good.filter(g=>g.over).every(g=>g.rekord>0&&g.rekord%10===0),'Invaders: Rekord wird gespeichert',JSON.stringify(good));
+  console.log('Invaders ohne Spieler:',JSON.stringify(idle));good.forEach(g=>console.log('Invaders mit Spieler:',JSON.stringify(g)));
+}
 console.log(`${count} Prüfungen, ${bad} Fehler`); process.exit(bad?1:0);

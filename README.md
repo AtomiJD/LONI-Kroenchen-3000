@@ -1,6 +1,6 @@
 # LONI Krönchen 3000 auf dem Raspberry Pi Pico 2 W
 
-Ein kleiner Rechner für vier Tasten, mit eigenem Display und 15 Programmen. Der Simulator hat als 16. Pong.
+Ein kleiner Rechner für vier Tasten, mit eigenem Display und 15 Programmen. Der Simulator hat zusätzlich Pong und Space Invaders.
 Zum Ausprobieren am PC einfach **LONI-Pico.html** im Browser öffnen.
 Der Simulator arbeitet lokal. Er verändert keine Pins eines angeschlossenen Boards.
 
@@ -13,6 +13,7 @@ Fertige Dateien liegen im Ordner **firmware**: **LoniKroenchen3000-Pico2W.uf2** 
 
 **LONI-Pico.html** kann schon mehr als die Firmware: Variablen, Vergleiche, Zufall, Unterprogramme, Grafik und Spiele. Der Plan dazu steht in **PLAN.md**, alle Befehle stehen im Simulator unter „Befehle“. Auf dem Pico laufen die neuen Befehle noch nicht.
 
+- **Space Invaders** ist Beispiel 17. L und O fahren, I schießt und startet. Der Rekord bleibt gespeichert. Quelltext: **Spiele/Invaders.loni**.
 - **Pong** ist Beispiel 16. L und O bewegen den linken Schläger, zu zweit N und I den rechten. L und O zusammen eine Sekunde halten oder Esc beendet das Spiel. Der kommentierte Quelltext liegt unter **Spiele/Pong.loni**.
 - **Quelltext** schreibt ihr im Feld unter den Beispielen, einen oder mehrere Befehle pro Zeile. Nach zwei Leerzeichen oder einem Strichpunkt folgt die Erklärung.
 - **Speichern** legt Programme im Browser ab. Wer die Browserdaten löscht, löscht auch sie. „Als Datei sichern“ ist die sichere Kopie.
