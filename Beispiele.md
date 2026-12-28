@@ -605,7 +605,7 @@ Nicht eigens gezeigt werden außerdem `OIN` ohne `OII`, negative Zahlen (zum Bei
 
 ## Was LONI auf dem Pico noch nicht kann
 
-Vieles davon gibt es schon als LONI 2 im Simulator, siehe README.md. Diese Liste beschreibt die heutige Firmware.
+Das meiste davon gibt es in LONI 2, siehe README.md. Diese Liste beschreibt Version 1.
 
 - Größer- und Kleiner-Vergleiche. `OIN` prüft nur, ob eine Zahl nicht 0 ist.
 - Schleifen mit Abbruchbedingung oder ohne Ende. `OIL` braucht vorher eine feste Anzahl.

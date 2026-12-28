@@ -67,7 +67,7 @@ struct Geraet {
         const uint32_t before=vm.halts;
         vm.poll(micros,io);
         if (vm.halts==before && vm.busy()) return;
-        if (vm.state==State::Paused) { if (vm.graphics) picture=true; else dirty=true; keepField(); }
+        if (vm.state==State::Paused) { if (vm.graphics) picture=true; else dirty=true; keepFieldInPause(); }
         if (vm.state==State::Frame) {
             picture=true; ++frames;
             if (micros-second>=1000000) { rate=micros-second<1100000?frames:0; frames=0; second=micros; }
@@ -98,7 +98,7 @@ struct Geraet {
 
 private:
     bool chord=false, chordDone=false, oldValid=false, picture=false, fresh=false, noted=false;
-    uint32_t frames=0, second=0;
+    uint32_t frames=0, second=0, refilled=0; int allowed=5;
     uint32_t heldSince[4]{}, repeated[4]{}, chordSince=0, now=0;
     int stopped=0, example=-1, lineLength=-1, choice=0, count=0;
     bool lineTooLong=false;
@@ -158,6 +158,12 @@ private:
         const bool good=vm.start(source,size+3,now);
         source[size]=0;
         if (!good) ended();
+    }
+    // In Pausen höchstens fünfmal kurz hintereinander und danach alle 30 s, das schont den Flash.
+    void keepFieldInPause() {
+        while (allowed<5 && now-refilled>=30000000u) { ++allowed; refilled+=30000000u; }
+        if (allowed==5) refilled=now;
+        if (allowed && memcmp(kept,vm.field+FieldSize-Keep,sizeof kept)) { --allowed; keepField(); }
     }
     void keepField() {
         if (!memcmp(kept,vm.field+FieldSize-Keep,sizeof kept)) return;

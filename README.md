@@ -1,26 +1,33 @@
 # LONI Krönchen 3000 auf dem Raspberry Pi Pico 2 W
 
-Ein kleiner Rechner für vier Tasten, mit eigenem Display und 15 Programmen. Der Simulator hat zusätzlich Pong und Space Invaders.
+Ein kleiner Rechner für vier Tasten, mit eigenem Display und 17 Programmen, darunter Pong und Space Invaders.
 Zum Ausprobieren am PC einfach **LONI-Pico.html** im Browser öffnen.
 Der Simulator arbeitet lokal. Er verändert keine Pins eines angeschlossenen Boards.
 
-**Stand der Tests** · Der Sketch für das 2-Zoll-Farbdisplay wurde mit Arduino-Pico 6.5.0 für den Pico 2 W und den Pico 2 übersetzt.
-Die Bildschirme und die Tasteneingabe liefen am PC mit simulierten Anschlüssen. Am 27.12.2026 lief die Vorversion ohne Leuchtherz (**firmware/LoniKroenchen3000.uf2**) erstmals auf echter Hardware, einem Pico 2 mit Display und vier Tasten, noch ohne Gehäuse. Display, Tasten und die Beispiele 01 (Hello World!) und 13 (Herz) funktionierten. Die übrigen Beispiele, GP14 (IRQ), GP15, das Leuchtherz und der Pico 2 W wurden dort noch nicht getestet.
-Fertige Dateien liegen im Ordner **firmware**: **LoniKroenchen3000-Pico2W.uf2** für den Pico 2 W und **LoniKroenchen3000-Pico2.uf2** für den Pico 2 ohne Funk. Alternativ übersetzt die Arduino IDE den Sketch beim Hochladen.
+**Stand 28.12.2026** · Die Firmware **LONI 2** ist fertig gebaut und am PC geprüft, lief aber **noch auf keinem Pico**. Offen sind dort Display, Tasten, Flash, USB, die LED des Pico 2 W und die Bildrate.
+Auf echter Hardware lief bisher nur Version 1 (**firmware/LoniKroenchen3000.uf2**): Pico 2 mit Display und vier Tasten, Beispiele 01 und 13. Sie bleibt als Rückweg im Ordner.
 
+| Datei in firmware | Für |
+|---|---|
+| **Loni2-Pico2.uf2** | LONI 2, Pico 2 |
+| **Loni2-Pico2W.uf2** | LONI 2, Pico 2 W |
+| LoniKroenchen3000.uf2 | Version 1, Pico 2, auf Hardware getestet |
+| LoniKroenchen3000-Pico2.uf2, LoniKroenchen3000-Pico2W.uf2 | Version 1 mit Leuchtherz, ungetestet |
 
-## LONI 2 im Simulator
+## LONI 2
 
-**LONI-Pico.html** kann schon mehr als die Firmware: Variablen, Vergleiche, Zufall, Unterprogramme, Grafik und Spiele. Der Plan dazu steht in **PLAN.md**, alle Befehle stehen im Simulator unter „Befehle“. Auf dem Pico laufen die neuen Befehle noch nicht.
+Firmware und Simulator können dasselbe: Variablen, Vergleiche, Zufall, Unterprogramme, Grafik und Spiele. Alle Befehle stehen im Simulator unter „Befehle“, die Überlegungen dazu in **PLAN.md**. Die Spickzettel-PDFs zeigen noch Version 1.
 
 - **Space Invaders** ist Beispiel 17. L und O fahren, I schießt und startet. Der Rekord bleibt gespeichert. Quelltext: **Spiele/Invaders.loni**.
-- **Pong** ist Beispiel 16. L und O bewegen den linken Schläger, zu zweit N und I den rechten. L und O zusammen eine Sekunde halten oder Esc beendet das Spiel. Der kommentierte Quelltext liegt unter **Spiele/Pong.loni**.
+- **Pong** ist Beispiel 16. L und O bewegen den linken Schläger, zu zweit N und I den rechten. Quelltext mit Erklärung: **Spiele/Pong.loni**.
+- **L und O zusammen eine Sekunde halten** beendet jedes Programm. Im Editor öffnet es das Menü.
+- **IIO** stoppt ein laufendes Programm, ohne es zu leeren. Erst ein zweites IIO leert. In Programmen, die selbst Tasten abfragen, gilt nur L + O.
+
+Nur im Simulator:
+
 - **Quelltext** schreibt ihr im Feld unter den Beispielen, einen oder mehrere Befehle pro Zeile. Nach zwei Leerzeichen oder einem Strichpunkt folgt die Erklärung.
 - **Speichern** legt Programme im Browser ab. Wer die Browserdaten löscht, löscht auch sie. „Als Datei sichern“ ist die sichere Kopie.
 - **Cursor:** ein Klick ins Programm oder die Pfeiltasten. Getippte Wörter landen dort, IIN löscht davor.
-- **IIO** stoppt im Simulator, ohne das Programm zu leeren. Erst ein zweites IIO leert. Die heutige Firmware leert sofort.
-
-Geprüft wird der Sprachkern mit `node Tests/simulator.mjs`, die Bedienung mit `node Tests/oberflaeche.mjs` (braucht Chrome). Die Testfälle in **Tests/sprache.txt** gelten später auch für die Firmware.
 
 ## 1. Teile und Verdrahtung
 
@@ -58,41 +65,68 @@ Am Display zählt die Beschriftung der Anschlüsse, nicht die Kabelfarbe. VCC ko
 
 ## 2. Firmware aufspielen
 
-1. [Arduino IDE 2](https://www.arduino.cc/en/software/) installieren. Unter Einstellungen bei „Zusätzliche Boardverwalter-URLs“ diese Zeile ergänzen.
+1. BOOTSEL gedrückt halten, das Board mit einem USB-Datenkabel verbinden, Taste loslassen. Am PC erscheint ein Laufwerk **RP2350**. Heißt es RPI-RP2, ist es ein Pico 1. Dafür gibt es keine Firmware.
+2. **Loni2-Pico2.uf2** oder **Loni2-Pico2W.uf2** auf das Laufwerk kopieren. Das ersetzt die bisherige Firmware. Der Pico startet danach selbst.
+3. Das Display sollte die Krone und „LONI KRÖNCHEN 3000“ zeigen. Mit **IILIII** testen. Danach reicht Strom über USB.
 
-   ```text
-   https://github.com/earlephilhower/arduino-pico/releases/download/global/package_rp2040_index.json
-   ```
+**Achtung:** Beim ersten Start legt LONI 2 im Flash einen Bereich von 1 MB für Programme an und überschreibt, was dort lag. Lief auf dem Pico vorher etwas mit eigenen Dateien im Flash, zum Beispiel jdBasic, sind diese Dateien danach verloren. Spätere LONI-Versionen mit derselben Aufteilung sollen die Programme behalten. Geprüft ist das auf dem Pico noch nicht.
 
-2. Im Boardverwalter das RP2040/RP2350-Paket von **Earle F. Philhower** installieren. Als Board **Raspberry Pi Pico 2W** (für den Pico 2 ohne Funk: Raspberry Pi Pico 2) und als Prozessor ARM Cortex-M33 wählen. Die USB-Einstellungen auf dem Standard belassen.
-3. Im Bibliotheksverwalter **Adafruit ST7735 and ST7789 Library**, **Adafruit GFX Library** und **Adafruit BusIO** installieren. Alle Abhängigkeiten zulassen.
-4. Den kompletten Ordner **LoniPico** beibehalten. Darin **LoniPico.ino** öffnen. **Loni.h** und **Beispiele.h** gehören zum Sketch. Unter Windows ist ein einfacher Pfad ohne Umlaute hilfreich.
-5. „Überprüfen“ anklicken. Zum ersten Upload BOOTSEL gedrückt halten, das Board mit einem USB-Datenkabel verbinden, Taste loslassen. Im Menü Werkzeuge unter Port **UF2 Board** auswählen und hochladen. Der Upload ersetzt die bislang installierte Firmware. Sichert gegebenenfalls eure bisherige Arbeit auf dem Board.
-6. Das Display sollte nach dem Neustart die Krone und „LONI KRÖNCHEN 3000“ zeigen. Mit **IILIII** testen. Nach dem Aufspielen reicht Strom über USB. Es muss kein Terminal offen sein.
+### Selbst bauen
 
-### Alternative für Arduino CLI
-
-Wenn die Arduino CLI bereits installiert ist, im entpackten Hauptordner ausführen. Die ersten drei Befehle installieren das Board-Paket und die Bibliotheken, der letzte erzeugt die Firmware im Unterordner `firmware`.
+Unter WSL oder Linux mit pico-sdk 2.x, Arm GNU, CMake und Ninja:
 
 ```sh
-arduino-cli core update-index --additional-urls https://github.com/earlephilhower/arduino-pico/releases/download/global/package_rp2040_index.json
-arduino-cli core install rp2040:rp2040 --additional-urls https://github.com/earlephilhower/arduino-pico/releases/download/global/package_rp2040_index.json
-arduino-cli lib install "Adafruit GFX Library" "Adafruit ST7735 and ST7789 Library" "Adafruit BusIO"
-arduino-cli compile --fqbn rp2040:rp2040:rpipico2w --output-dir firmware LoniPico
+sh pico/bauen.sh
 ```
 
-Zum manuellen Aufspielen die mitgelieferte oder selbst erzeugte UF2-Datei auf das BOOTSEL-Laufwerk des Pico kopieren. Der Pico startet danach selbst.
+Das Skript sucht das SDK in `~/pico2350/pico-sdk` und den Compiler in `~/pico2350/toolchain`. Andere Orte gebt ihr mit `PICO_SDK_PATH` und `PICO_TOOLCHAIN_PATH` an.
+Nach Änderungen an Beispiele.md oder im Ordner Spiele zuerst `jdBasic Werkzeug/loni.jdb beispiele` aufrufen. Das erzeugt die eingebauten Beispiele neu.
+
+| Datei in pico | Inhalt |
+|---|---|
+| loni2.h | Sprachkern |
+| geraet.h | Editor, Menü, Bildschirme, USB-Befehle |
+| speicher.h, littlefs | Dateien im Flash |
+| anzeige.h | Entprellen, Bildvergleich |
+| main.cpp | Pins, Display, Tasten, Flash, USB |
+
+Der Arduino-Sketch von Version 1 liegt weiter in **LoniPico**. Er braucht die Adafruit-Bibliotheken GFX, ST7735/ST7789 und BusIO sowie das Board-Paket von Earle F. Philhower.
 
 ## 3. Mit den vier Tasten programmieren
 
 Es gelten die Befehle auf dem ursprünglichen Spickzettel. **IIL** lädt die erste Vorlage, jedes weitere **IIL** die nächste.
-Eine einzelne Zahl von 1 bis 15 vor **IIL** wählt stattdessen die Vorlagennummer. **III** startet.
+Eine einzelne Zahl von 1 bis 15 allein im Editor, gefolgt von **IIL**, wählt stattdessen die Vorlagennummer. **III** startet.
 Beispielsweise lädt **LIOIIL** das Herz. Erst **III** führt es aus. Die Kurzstarts in der Tabelle sind Tastaturaktionen. In .loni-Dateien steht der vollständige Quellcode einschließlich III.
 
-- **IIN** nimmt eine Dreiergruppe zurück. Eine angefangene Gruppe zuerst vervollständigen.
-- **IIO** leert den Editor und schaltet die Ausgänge aus. Während eines Programms dient die Folge als Stopp. Im leeren PC-Terminal beendet sie den Simulator.
-- Kurze Ausgaben erscheinen in großer Schrift, das Zeichen # in Pink. Lange Ausgaben zeigen die letzten 13 Zeilen zu je 26 Zeichen. Gegenüber dem Desktop ist der Platz für eigene Programme kleiner. Die nächste Taste nach erfolgreichem Lauf beginnt eine neue Eingabe. Start oder IIO setzen die Ausgänge zurück.
-- Die Vorlagen bleiben im Flash erhalten. Eigene Eingaben liegen im RAM und gehen beim Abschalten verloren. Über die Browser-Demo könnt ihr vollständige Programme kopieren und als reine Textdatei ohne BOM und ohne abschließenden Zeilenumbruch sichern.
+- **IIN** nimmt das Wort vor dem Cursor zurück, normalerweise das letzte. Eine angefangene Gruppe zuerst vervollständigen.
+- **IIO** leert den Editor und schaltet die Ausgänge aus. Während eines Programms stoppt es nur.
+- Kurze Ausgaben erscheinen in großer Schrift, das Zeichen # in Pink. Lange Ausgaben zeigen die letzten 13 Zeilen zu je 26 Zeichen. Nach einem Lauf startet III erneut, IIN bearbeitet weiter, jedes andere Wort beginnt ein neues Programm.
+- Eigene Programme bleiben erhalten, wenn ihr sie im Menü speichert.
+
+### Menü und Speichern
+
+L + O eine Sekunde halten öffnet das Menü. L und O blättern, I wählt, N geht zurück.
+
+- **Speichern** fragt nach einem Namen aus höchstens 12 Buchstaben: L und O drehen das Buchstabenrad, I nimmt den Buchstaben, N löscht den letzten. Das Sternchen im Rad ist „fertig“, ein L vor dem a.
+- **Laden** und **Löschen** zeigen die eigenen Programme.
+- **Beispiele** zeigt alle 17 eingebauten.
+- **Bearbeiten** bewegt den Cursor mit L und O durch das Programm. N löscht das Wort davor, I beendet das Bearbeiten. Getippte Wörter landen danach am Cursor.
+- **Letzter Start** holt das eigene Programm zurück, das zuletzt gestartet wurde, auch nach dem Ausschalten.
+
+### Programme vom PC schicken
+
+Lange Programme schreibt ihr am PC als Text und schickt sie über USB. Welcher COM-Port es ist, zeigt der Geräte-Manager. Dieser Weg ist mit einem echten Pico noch nicht ausprobiert.
+
+```sh
+jdBasic Werkzeug/loni.jdb pruefen Spiele/Pong.loni
+jdBasic Werkzeug/loni.jdb senden COM20 Spiele/Pong.loni MeinPong
+jdBasic Werkzeug/loni.jdb liste COM20
+jdBasic Werkzeug/loni.jdb holen COM20 MeinPong Kopie.loni
+```
+
+`senden` überschreibt nur mit dem Zusatz `ersetzen` am Ende. Im seriellen Monitor (115200 Baud) wirken die Buchstaben L, O, N, I wie Tasten. Zeilen mit `:` sind Befehle: `:list`, `:put NAME CODE`, `:put! NAME CODE`, `:get [NAME]`, `:load NAME`, `:run [NAME]`, `:stop`, `:del NAME`, `:menu`, `:info` (Bilder pro Sekunde und Übertragungszeit), `:shot` (Bildschirminhalt).
+
+### Beispiele
 
 | Nr. | Beispiel | Direktstart | Ergebnis |
 |---|---|---|---|
@@ -138,30 +172,41 @@ Startet **LIIIILIII** und drückt während „5s tippen!“ dreimal kurz L. Erwa
 
 Die vier Tastatureingänge werden abgefragt. Für GP14 registriert der Sketch eine Interrupt-Routine. Sie merkt sich die Zeit und zählt fallende Flanken mit 25 ms Sperrzeit. Das ist für mechanische Taster gedacht. Beim Auslesen sperrt der einzige benutzte CPU-Kern die Interrupts nur für das Kopieren und Nullsetzen des Zählers. CLS, Displayübertragung und die eigentliche Programmausführung laufen außerhalb der Routine. Auf beliebige Pin-Nummern greift LONI absichtlich nicht zu, damit die Tasten und das Display ihre Funktion behalten.
 
-## 5. PC-Test und Grenzen
+## 5. Tests und Grenzen
+
+| Grenze | Wert |
+|---|---|
+| Programmlänge | 2.048 Wörter einschließlich III |
+| Stapel | 128 Zahlen, 32 Bit mit Vorzeichen |
+| Blöcke ineinander | 32 |
+| Unterprogramme ineinander | 16 |
+| Textausgabe | 1.024 Zeichen |
+| Schritte zwischen zwei Bildern oder Pausen | 100.000 |
+| Feld | 512 Plätze, 496 bis 511 bleiben pro Programm gespeichert |
+| Eigene Programme | die Listen zeigen höchstens 64 |
+
+Bleibende Feldplätze schreibt der Pico am Programmende, beim Stopp und in Pausen. In Pausen höchstens fünfmal kurz hintereinander, danach alle 30 Sekunden. Das schont den Flash.
+
+Der Simulator ist die Vorlage für die Firmware. Geprüft wird beides ohne Pico:
 
 ```sh
-g++ -std=c++17 -O2 loni.cpp -o loni
-./loni Beispiele/08-Fakultaet.loni
-./loni
+node Tests/simulator.mjs
+node Tests/oberflaeche.mjs
+node Tests/spur.mjs zufall > ORDNER/zufall.txt
+node Tests/spur.mjs bilder > ORDNER/bilder.txt
+sh Tests/pruefen.sh ORDNER
 ```
 
-Der PC-Interpreter nutzt denselben Kern wie der Sketch. Auf der Kommandozeile überspringt er Wartezeiten und behandelt GP14 als offen. Für die zeitliche Simulation die Browser-Datei öffnen. Die Ordnerstruktur muss für die C++-Übersetzung erhalten bleiben. Die Optionen `--code` und `--text` sind weiterhin verfügbar.
+- **simulator.mjs** prüft den Sprachkern im Browser, **oberflaeche.mjs** die Bedienung (braucht Chrome).
+- **pruefen.sh** läuft unter WSL oder Linux. Es vergleicht den Kern der Firmware mit dem Simulator: die Testfälle aus Tests/sprache.txt, 6.000 Zufallsprogramme und die Bilder von Pong und Invaders. Dazu bedient es Editor, Menü, Speicher und USB-Befehle und simuliert Stromausfälle beim Speichern.
 
-Die bisherigen Tests mit nachgebildeten Hardwarefunktionen gehören zum alten Sketch mit SSD1306. Für das neue Display brauchen die Dateien in Tests/stubs einen Ersatz für Adafruit_ST7789 und SPI. Der Aufruf bleibt gleich. Der Ordner Tests gehört nicht in den Arduino-Sketch.
-
-```sh
-g++ -std=c++17 -O2 -ITests/stubs Tests/test.cpp -o check
-./check
-```
-
-Der Pico-Kern arbeitet mit festen Puffern für 512 Befehle einschließlich III, 128 Stapelwerte, 32 Blockebenen und 1.024 Zeichen Ausgabe. Er verwendet vorzeichenbehaftete 32-Bit-Zahlen und stoppt nach 100.000 Schritten. Der Speicherbedarf von Editor und Interpreter lag im 64-Bit-Hosttest bei 4.832 Byte. Der Bildpuffer für das Farbdisplay braucht zusätzlich 153.600 Byte. Dies ist keine Messung des Gesamtspeichers der Firmware.
+**loni.cpp** und **Tests/test.cpp** gehören zu Version 1.
 
 ## 6. Falls etwas hakt
 
 - **Display bleibt dunkel.** Strom trennen. VCC, GND und BL nach Beschriftung prüfen. Das Licht geht erst an, wenn das erste Bild übertragen ist.
-- **Licht an, aber kein oder ein gestörtes Bild.** DIN, CLK, CS, DC und RST prüfen. Bei langen Kabeln im Sketch die SPI-Geschwindigkeit von 40000000 auf 20000000 senken.
-- **Bild steht auf dem Kopf.** Im Sketch `rotation` von 1 auf 3 ändern.
+- **Licht an, aber kein oder ein gestörtes Bild.** DIN, CLK, CS, DC und RST prüfen. Bei langen Kabeln in pico/main.cpp `spiSpeed` von 40000000 auf 20000000 senken und neu bauen.
+- **Bild steht auf dem Kopf.** In pico/main.cpp `rotation` von 0xa0 auf 0x60 ändern und neu bauen.
 - **Das Herz leuchtet nicht.** LED umdrehen: langes Bein über 330 Ω an GP13, kurzes Bein an GND. Leuchtet das Herz, aber die Bord-LED nicht, ist die UF2-Datei für das falsche Board aufgespielt.
 - **Ohne Display prüfen.** Seriellen Monitor über USB öffnen, 115200 Baud und „kein Zeilenende“ einstellen. `IILIII` senden. Das Ergebnis sollte dort erscheinen. Der Monitor ist optional.
 - **Eine Taste reagiert nicht.** Prüft bei abgezogenem USB-Kabel mit Durchgangsprüfer, welche zwei Kontakte beim Drücken schließen. Verwechselt die GP-Nummern nicht mit den physischen Pin-Nummern.

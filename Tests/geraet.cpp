@@ -9,13 +9,14 @@
 using namespace loni2;
 static uint8_t px[W*H];
 static std::vector<uint8_t> flash(4096*64,0xff);
+static int programs=0;
 static int writesLeft=-1;                          // simulierter Stromausfall: nach so vielen Schritten ist mittendrin Schluss
 static jmp_buf power;
 static void tick(){ if(writesLeft==0){writesLeft=-1;longjmp(power,1);} if(writesLeft>0)--writesLeft; }
 static int rd(const lfs_config*,lfs_block_t b,lfs_off_t o,void* p,lfs_size_t n){memcpy(p,&flash[b*4096+o],n);return 0;}
 static int pr(const lfs_config*,lfs_block_t b,lfs_off_t o,const void* p,lfs_size_t n){
     if(writesLeft==0)memcpy(&flash[b*4096+o],p,n/2);
-    tick(); memcpy(&flash[b*4096+o],p,n); return 0;}
+    ++programs; tick(); memcpy(&flash[b*4096+o],p,n); return 0;}
 static int er(const lfs_config*,lfs_block_t b){ tick(); memset(&flash[b*4096],0xff,4096);return 0;}
 static int sy(const lfs_config*){return 0;}
 static lfs_config config(){ lfs_config c{}; c.read=rd;c.prog=pr;c.erase=er;c.sync=sy;c.read_size=256;c.prog_size=256;c.block_size=4096;
@@ -98,6 +99,9 @@ int main(int argc,char** argv){
         r.type("IIO LLO ONI OLL LNN LOO OON ONI OIL III"); check(r.io.lamp,"LED an"); r.menu(); check(!r.io.lamp&&!r.g.vm.busy()&&r.g.mode==Geraet::Mode::Edit,"L + O stoppt, LED aus");
         r.type("IIO LLO"); r.down('L'); r.wait(20); r.up('L'); r.wait(20); r.type("LL IIO NLL LNN ONI OIL III"); r.wait(300);
         r.menu(); check(r.src()=="NLLLNNONIOIL"&&!r.g.vm.busy(),"Programm endet, während L + O gehalten wird",r.src()); if(r.g.mode!=Geraet::Mode::Edit) r.type("N");
+        // Schleife mit kurzen Pausen, die einen bleibenden Platz ständig ändert
+        r.send(":put! Oft ONIOINONILLOLLOOOLONIONLLLOONILLOONIONOLOOLLOLLOONIONINLLLLOONIOILOIOIII\n"); r.send(":run Oft\n"); r.wait(20); programs=0; const int from=programs; r.wait(20000);
+        check(r.g.vm.busy()&&programs>from&&programs<60,"Flash wird geschont",std::to_string(programs)); r.send(":stop\n"); r.send(":del Oft\n");
         // Spiele
         r.type("IIO"); r.menu(); r.type("OO I LL I"); check(std::string(r.g.title)=="Pong","Beispiel Pong aus der Liste",r.g.title);
         r.type("III"); r.wait(100); shot(dir,"pong"); check(r.g.vm.graphics,"Pong zeigt Bild"); r.type("L"); r.wait(1500);

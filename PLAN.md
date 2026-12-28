@@ -1,6 +1,6 @@
 # Plan: LONI 2
 
-Stand 28.12.2026. Alle Entscheidungen sind getroffen. Fertig sind der Hauptordner mit Git (E8), der Sprachkern im Browser-Simulator sowie Pong und Space Invaders in LONI. Die Firmware kennt die neuen Befehle noch nicht.
+Stand 28.12.2026. Alle Entscheidungen sind getroffen. Fertig sind der Browser-Simulator, Pong, Space Invaders und die Firmware für Pico 2 und Pico 2 W. Die Firmware ist am PC gegen den Simulator geprüft, aber noch auf keinem Pico gelaufen. Offen ist deshalb alles, was unten eine Messung oder Probe auf dem Gerät verlangt: Bildrate (Schritte 0 und 3), Ausstecken und Firmware-Update (Schritt 2), L + O in der Hand (Schritt 2).
 
 **Ziel:** LONI wird eine vollständige kleine Programmiersprache. Programme lassen sich auf dem Pico speichern und laden.
 Das erste Spiel in LONI ist Pong. Space Invaders ist der Maßstab für das Sprachdesign.
@@ -142,7 +142,7 @@ Eigene Befehle für Kollisionen sind damit nicht nötig.
 ### Bildrate
 
 Ein volles Bild braucht rechnerisch gut 30 ms, also höchstens etwa 32 Bilder pro Sekunde. Das gilt nur, wenn der Bus wirklich mit 40 MHz läuft und die Bibliothek in Blöcken sendet. Beides ist noch nicht gemessen.
-Deshalb werden nur geänderte Bildstreifen übertragen. Ob ein Streifen sich geändert hat, entscheidet eine Prüfsumme über seinen Inhalt. Sonst gälte nach „löschen, neu zeichnen“ immer alles als geändert.
+Deshalb überträgt die Firmware je Zeile nur den geänderten Bereich. Dazu vergleicht sie jedes Bild mit dem zuletzt gesendeten. Sonst gälte nach „löschen, neu zeichnen“ immer alles als geändert. `:info` über USB zeigt Bilder pro Sekunde und die längste Übertragung.
 Reserven, falls nötig: zweiter Bildpuffer oder Übertragung per DMA.
 
 ## 4. Speichern, Laden, Bearbeiten
@@ -164,7 +164,7 @@ Das Bearbeiten ist wichtiger, als es klingt: Heute kann man nur am Ende anfügen
 - Dateien liegen im Flash (LittleFS), dafür reserviert die Firmware 1 MB. Sie überstehen Ausschalten.
 - Ein normales Firmware-Update soll die Programme erhalten, solange die Aufteilung gleich bleibt. Das prüfen wir ausdrücklich.
 - Der aktuelle Editorinhalt wird vor jedem Start automatisch gesichert.
-- Geschrieben wird nur, wenn kein Programm läuft. Das Schreiben hält den Pico kurz an.
+- Programme werden nur geschrieben, wenn keines läuft. Einzige Ausnahme sind die bleibenden Feldplätze: Sie werden auch in Pausen gesichert, weil Invaders nie von selbst endet. Das Schreiben hält den Pico kurz an.
 - Speichern läuft über eine zweite Datei und Umbenennen, damit ein Stromausfall nichts zerstört.
 
 ### 4.3 Übertragung per USB
