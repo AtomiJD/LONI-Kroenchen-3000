@@ -1,18 +1,18 @@
 # LONI Krönchen 3000 auf dem Raspberry Pi Pico 2 W
 
-> **In English:** LONI is a stack language written with only four keys: L, O, N and I. The Krönchen 3000 ("little crown") is the small Raspberry Pi Pico 2 computer for it, with a 2 inch display and games like Pong and Space Invaders, both written in LONI. Read [the story on my blog](https://www.atomijd.onl/blog-post-26.html) or [try it in your browser](https://www.atomijd.onl/loni2.html). The documentation is in German. Note: the LONI 2 firmware is tested on a PC only and has not run on a real Pico yet.
+> **In English:** LONI is a stack language written with only four keys: L, O, N and I. The Krönchen 3000 ("little crown") is the small Raspberry Pi Pico 2 computer for it, with a 2 inch display and games like Pong and Space Invaders, both written in LONI. Read [the story on my blog](https://www.atomijd.onl/blog-post-26.html) or [try it in your browser](https://www.atomijd.onl/loni2.html). The documentation is in German. Note: the LONI 2 firmware runs on a real Pico 2 W; the build for the Pico 2 without W is tested on a PC only.
 
 Ein kleiner Rechner für vier Tasten, mit eigenem Display und 17 Programmen, darunter Pong und Space Invaders.
 Zum Ausprobieren am PC einfach **LONI-Pico.html** im Browser öffnen.
 Der Simulator arbeitet lokal. Er verändert keine Pins eines angeschlossenen Boards.
 
-**Stand 28.12.2026** · Die Firmware **LONI 2** ist fertig gebaut und am PC geprüft, lief aber **noch auf keinem Pico**. Offen sind dort Display, Tasten, Flash, USB, die LED des Pico 2 W und die Bildrate.
-Auf echter Hardware lief bisher nur Version 1 (**firmware/LoniKroenchen3000.uf2**): Pico 2 mit Display und vier Tasten, Beispiele 01 und 13. Sie bleibt als Rückweg im Ordner.
+**Stand 31.12.2026** · Die Firmware **LONI 2** läuft auf einem echten **Pico 2 W**: Display, Menü, Pong und Space Invaders funktionieren, USB antwortet, und der Programmspeicher wird beim ersten Start angelegt. Die Fassung für den Pico 2 ohne W ist bisher nur am PC geprüft. Noch nicht auf dem Gerät geprüft sind das Leuchtherz, die Bord-LED, das Behalten gespeicherter Programme nach Ausstecken oder Firmware-Update und die Bildrate der Spiele.
+Version 1 (**firmware/LoniKroenchen3000.uf2**) lief auf einem Pico 2 mit Display und vier Tasten, Beispiele 01 und 13. Sie bleibt als Rückweg im Ordner.
 
 | Datei in firmware | Für |
 |---|---|
-| **Loni2-Pico2.uf2** | LONI 2, Pico 2 |
-| **Loni2-Pico2W.uf2** | LONI 2, Pico 2 W |
+| **Loni2-Pico2.uf2** | LONI 2, Pico 2, nur am PC geprüft |
+| **Loni2-Pico2W.uf2** | LONI 2, Pico 2 W, auf Hardware getestet |
 | LoniKroenchen3000.uf2 | Version 1, Pico 2, auf Hardware getestet |
 | LoniKroenchen3000-Pico2.uf2, LoniKroenchen3000-Pico2W.uf2 | Version 1 mit Leuchtherz, ungetestet |
 
