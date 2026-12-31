@@ -6,7 +6,7 @@ Ein kleiner Rechner für vier Tasten, mit eigenem Display und 17 Programmen, dar
 Zum Ausprobieren am PC einfach **LONI-Pico.html** im Browser öffnen.
 Der Simulator arbeitet lokal. Er verändert keine Pins eines angeschlossenen Boards.
 
-**Stand 31.12.2026** · Die Firmware **LONI 2** läuft auf einem echten **Pico 2 W**: Display, Menü, Pong und Space Invaders funktionieren, USB antwortet, und der Programmspeicher wird beim ersten Start angelegt. Die Fassung für den Pico 2 ohne W ist bisher nur am PC geprüft. Noch nicht auf dem Gerät geprüft sind das Leuchtherz, die Bord-LED, das Behalten gespeicherter Programme nach Ausstecken oder Firmware-Update und die Bildrate der Spiele.
+**Stand 31.12.2026** · Die Firmware **LONI 2** läuft auf einem echten **Pico 2 W**: Display, Menü, Pong, Space Invaders, Leuchtherz und Bord-LED funktionieren, USB antwortet, und gespeicherte Programme überstehen das Ausstecken. Die Fassung für den Pico 2 ohne W ist bisher nur am PC geprüft. Noch offen sind das Behalten gespeicherter Programme nach einem Firmware-Update und eine Messung der Bildrate.
 Version 1 (**firmware/LoniKroenchen3000.uf2**) lief auf einem Pico 2 mit Display und vier Tasten, Beispiele 01 und 13. Sie bleibt als Rückweg im Ordner.
 
 | Datei in firmware | Für |

@@ -1,6 +1,6 @@
 # Plan: LONI 2
 
-Stand 28.12.2026. Alle Entscheidungen sind getroffen. Fertig sind der Browser-Simulator, Pong, Space Invaders und die Firmware für Pico 2 und Pico 2 W. Die Firmware ist am PC gegen den Simulator geprüft, aber noch auf keinem Pico gelaufen. Offen ist deshalb alles, was unten eine Messung oder Probe auf dem Gerät verlangt: Bildrate (Schritte 0 und 3), Ausstecken und Firmware-Update (Schritt 2), L + O in der Hand (Schritt 2).
+Stand 31.12.2026. Alle Entscheidungen sind getroffen. Fertig sind der Browser-Simulator, Pong, Space Invaders und die Firmware für Pico 2 und Pico 2 W. Die Firmware ist am PC gegen den Simulator geprüft und läuft auf einem echten Pico 2 W. Die Fassung für den Pico 2 ohne W ist nur am PC geprüft. Offen sind noch die Messung der Bildrate (Schritte 0 und 3) und das Firmware-Update mit gespeicherten Programmen (Schritt 2).
 
 **Ziel:** LONI wird eine vollständige kleine Programmiersprache. Programme lassen sich auf dem Pico speichern und laden.
 Das erste Spiel in LONI ist Pong. Space Invaders ist der Maßstab für das Sprachdesign.
